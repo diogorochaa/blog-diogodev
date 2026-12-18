@@ -178,6 +178,28 @@ describe('PostService', () => {
     expect(post?.legacyId).toBe('ajPrlxcAAC0ADt-4')
   })
 
+  it('keeps the header index small and loads article text only for search', async () => {
+    const docs = [
+      makePrismicDoc({
+        id: '1',
+        uid: 'rate-limiting',
+        date: '2024-01-01',
+        content: 'token bucket protege a API',
+      }),
+    ]
+
+    const { PostService } = await loadPostService({
+      hasConfig: true,
+      documents: docs,
+    })
+
+    const headerIndex = await PostService.getSearchIndex()
+    const searchIndex = await PostService.getSearchIndexWithContent()
+
+    expect(headerIndex[0]).not.toHaveProperty('text')
+    expect(searchIndex[0]?.text).toContain('token bucket')
+  })
+
   it('returns undefined when slug is not found', async () => {
     const docs = [
       makePrismicDoc({

@@ -2,6 +2,7 @@ import type { Route } from 'next'
 import NextLink from 'next/link'
 
 import { RetroBadge } from '@/components/RetroBadge'
+import { toSafeHref } from '@/utils'
 
 import type { MatchCardProps, MatchStatusTone } from './MatchCard.types'
 
@@ -26,6 +27,7 @@ export const MatchCard = ({
   headingLevel = 'h3',
 }: MatchCardProps) => {
   const Heading = headingLevel
+  const safeHref = toSafeHref(href, '')
   const linkClassName =
     'after:absolute after:inset-0 after:content-[""] focus-visible:outline-none'
 
@@ -62,18 +64,24 @@ export const MatchCard = ({
       <div className="flex flex-1 flex-col gap-4 p-4">
         <Heading className="font-display text-lg font-bold text-ink">
           {external ? (
-            <a
-              className={linkClassName}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {title}
-            </a>
-          ) : (
-            <NextLink className={linkClassName} href={href as Route}>
+            safeHref ? (
+              <a
+                className={linkClassName}
+                href={safeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {title}
+              </a>
+            ) : (
+              title
+            )
+          ) : safeHref ? (
+            <NextLink className={linkClassName} href={safeHref as Route}>
               {title}
             </NextLink>
+          ) : (
+            title
           )}
         </Heading>
 

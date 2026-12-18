@@ -5,7 +5,7 @@ import { mainNavConfig, siteConfig } from '@/config'
 import { getPlayerData } from '@/lib/player'
 import type { LocalNavItem } from '@/models'
 import { ContentService } from '@/services'
-import { buildPageNavItems, getCurrentYear } from '@/utils'
+import { buildPageNavItems, getCurrentYear, toSafeHref } from '@/utils'
 import type { SocialLink } from '@/utils/player-identity'
 
 import type { FooterProps } from './Footer.types'
@@ -29,20 +29,28 @@ export const FooterShell = ({
         <nav aria-label="Redes sociais" className="flex flex-col gap-4">
           <p className="pixel-label text-accent">Redes sociais</p>
           <ul className="flex flex-col gap-1">
-            {socialLinks.map((link) => (
-              <li key={link.kind}>
-                <a
-                  className="inline-flex min-h-9 items-center text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-                  href={link.href}
-                  target={link.kind === 'email' ? undefined : '_blank'}
-                  rel={
-                    link.kind === 'email' ? undefined : 'noopener noreferrer'
-                  }
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {socialLinks.map((link) => {
+              const href = toSafeHref(link.href, '')
+
+              if (!href) {
+                return null
+              }
+
+              return (
+                <li key={link.kind}>
+                  <a
+                    className="inline-flex min-h-9 items-center text-ink underline decoration-line decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                    href={href}
+                    target={link.kind === 'email' ? undefined : '_blank'}
+                    rel={
+                      link.kind === 'email' ? undefined : 'noopener noreferrer'
+                    }
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </nav>
 

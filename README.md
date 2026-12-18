@@ -7,18 +7,18 @@ e sem assets de jogos comerciais.
 
 ## Rotas
 
-| Rota                  | Conteudo                                                        |
-| --------------------- | --------------------------------------------------------------- |
-| `/`                   | Home: hero, ficha do jogador, temporada atual, partidas, GitHub, tatica, carreira, trofeus, extra e ultimos artigos |
-| `/about`              | Player profile: ficha, bio, treino/objetivos, experiencia tecnica, repositorios e contato |
-| `/projects`           | Lista de projetos (`project`) e repositorios do GitHub          |
-| `/projects/<uid>`     | Match report do projeto (estudo de caso)                        |
-| `/career`             | Linha do tempo completa (`career`)                              |
-| `/blog`               | Arquivo de artigos com categorias, busca (Ctrl K) e paginacao   |
-| `/blog/page/<n>`      | Paginas seguintes do arquivo                                    |
-| `/blog/tag/<tag>`     | Artigos filtrados por tag                                       |
-| `/blog/<slug>`        | Artigo (stage), com indice e navegacao anterior/proximo         |
-| `/pages/<uid>`        | Paginas editoriais montadas com slices                          |
+| Rota              | Conteudo                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `/`               | Home: hero, ficha do jogador, temporada atual, partidas, GitHub, tatica, carreira, trofeus, extra e ultimos artigos |
+| `/about`          | Player profile: ficha, bio, treino/objetivos, experiencia tecnica, repositorios e contato                           |
+| `/projects`       | Lista de projetos (`project`) e repositorios do GitHub                                                              |
+| `/projects/<uid>` | Match report do projeto (estudo de caso)                                                                            |
+| `/career`         | Linha do tempo completa (`career`)                                                                                  |
+| `/blog`           | Arquivo de artigos com categorias, busca (Ctrl K) e paginacao                                                       |
+| `/blog/page/<n>`  | Paginas seguintes do arquivo                                                                                        |
+| `/blog/tag/<tag>` | Artigos filtrados por tag                                                                                           |
+| `/blog/<slug>`    | Artigo (stage), com indice e navegacao anterior/proximo                                                             |
+| `/pages/<uid>`    | Paginas editoriais montadas com slices                                                                              |
 
 ### Migracao de URLs
 
@@ -75,7 +75,7 @@ npm run slicemachine
 ```
 
 Abra a interface local do Slice Machine, faca login no Prismic quando solicitado
-e publique os modelos no repositorio `zgi1adw1` quando estiverem validados.
+e publique os modelos no repositorio `blog-diodev` quando estiverem validados.
 
 Para abrir a UI automaticamente:
 
@@ -259,13 +259,13 @@ cp .env.example .env.local
 Variaveis em [`.env.example`](.env.example):
 
 ```bash
-PRISMIC_REPOSITORY_NAME=zgi1adw1
+PRISMIC_REPOSITORY_NAME=blog-diodev
 PRISMIC_ACCESS_TOKEN=
 PRISMIC_WEBHOOK_SECRET=
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-- `PRISMIC_ACCESS_TOKEN` so e necessario se seu repositorio nao for publico.
+- `PRISMIC_ACCESS_TOKEN` e obrigatorio: o repositorio `blog-diodev` e privado.
 - `PRISMIC_WEBHOOK_SECRET` protege o endpoint `POST /api/revalidate` (envie `Authorization: Bearer <secret>` no webhook do Prismic).
 - `NEXT_PUBLIC_SITE_URL` e obrigatoria em producao para canonical, Open Graph e Twitter Cards.
 
@@ -445,7 +445,7 @@ estiver usando cache da Vercel/Next.
 
 ## Deploy automatico na Vercel apos CI
 
-Este projeto ja possui um job na CI que pode disparar deploy de producao na Vercel somente quando o push na `main` passar em `verify` (e `build`, se configurado).
+Este projeto ja possui um job na CI que pode disparar deploy de producao na Vercel somente quando o push na `main` passar em `verify` e `build`.
 
 Para ativar:
 
@@ -460,28 +460,28 @@ Para ativar:
 VERCEL_DEPLOY_HOOK_URL=https://api.vercel.com/v1/integrations/deploy/...
 ```
 
-**Secrets** (opcional — so se quiser rodar `npm run build` tambem na CI):
+**Secrets** (obrigatorio na CI: o repositorio `blog-diodev` e privado):
 
 ```bash
 PRISMIC_ACCESS_TOKEN=seu-token-permanente
 ```
 
-**Variable** (opcional na CI; padrao `zgi1adw1`):
+**Variable** (opcional na CI; padrao `blog-diodev`):
 
 ```bash
-PRISMIC_REPOSITORY_NAME=zgi1adw1
+PRISMIC_REPOSITORY_NAME=blog-diodev
 ```
 
 Na Vercel (`Settings > Environment Variables`), configure pelo menos:
 
 ```bash
-PRISMIC_REPOSITORY_NAME=zgi1adw1
+PRISMIC_REPOSITORY_NAME=blog-diodev
 NEXT_PUBLIC_SITE_URL=https://seu-dominio.com
 PRISMIC_WEBHOOK_SECRET=seu-secret-de-webhook
 PRISMIC_ACCESS_TOKEN=seu-token-permanente
 ```
 
-O build com validacao do Prismic roda na Vercel. Na CI, o build e ignorado se `PRISMIC_ACCESS_TOKEN` nao estiver no GitHub — nesse caso a Vercel faz o build com as env vars dela.
+O build com validacao do Prismic roda na CI e na Vercel. Se o repositorio do Prismic for privado, cadastre `PRISMIC_ACCESS_TOKEN` tambem no GitHub; sem isso o job de build falha em vez de publicar um deploy sem essa checagem.
 
 Observacao:
 

@@ -1,15 +1,35 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { PostSearchItem } from '@/models/post-search'
 import { searchPosts } from '@/utils/search-posts'
 
 const DEBOUNCE_MS = 200
+const MIN_QUERY_LENGTH = 2
 
 type UseHeaderSearchOptions = {
   items: PostSearchItem[]
   onNavigate: (slug: string) => void
+}
+
+const isPostSearchItem = (value: unknown): value is PostSearchItem => {
+  if (!value || typeof value !== 'object') {
+    return false
+  }
+
+  const item = value as Record<string, unknown>
+
+  return (
+    typeof item.slug === 'string' &&
+    typeof item.title === 'string' &&
+    typeof item.description === 'string' &&
+    Array.isArray(item.tags) &&
+    item.tags.every((tag) => typeof tag === 'string') &&
+    typeof item.date === 'string' &&
+    typeof item.readingTime === 'number' &&
+    (item.text === undefined || typeof item.text === 'string')
+  )
 }
 
 export const useHeaderSearch = ({
@@ -21,13 +41,58 @@ export const useHeaderSearch = ({
   const [isOpen, setIsOpen] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
+  const [searchItems, setSearchItems] = useState(items)
+  const hasLoadedFullIndex = useRef(false)
 
   const results = useMemo(
-    () => searchPosts(items, debouncedQuery),
-    [debouncedQuery, items],
+    () => searchPosts(searchItems, debouncedQuery),
+    [debouncedQuery, searchItems],
   )
 
-  const showSuggestions = isOpen && debouncedQuery.length > 0
+  const showSuggestions = isOpen && debouncedQuery.length >= MIN_QUERY_LENGTH
+
+  useEffect(() => {
+    if (!hasLoadedFullIndex.current) {
+      setSearchItems(items)
+    }
+  }, [items])
+
+  const loadFullIndex = useCallback(async () => {
+    if (hasLoadedFullIndex.current || typeof fetch !== 'function') {
+      return
+    }
+
+    hasLoadedFullIndex.current = true
+
+    try {
+      const response = await fetch('/api/search-index')
+
+      if (!response.ok) {
+        hasLoadedFullIndex.current = false
+        return
+      }
+
+      const payload: unknown = await response.json()
+
+      if (
+        !payload ||
+        typeof payload !== 'object' ||
+        !('items' in payload) ||
+        !Array.isArray(payload.items)
+      ) {
+        hasLoadedFullIndex.current = false
+        return
+      }
+
+      const nextItems = payload.items.filter(isPostSearchItem)
+
+      if (nextItems.length > 0) {
+        setSearchItems(nextItems)
+      }
+    } catch {
+      hasLoadedFullIndex.current = false
+    }
+  }, [])
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -42,6 +107,12 @@ export const useHeaderSearch = ({
   useEffect(() => {
     setActiveIndex(results.length > 0 ? 0 : -1)
   }, [results])
+
+  useEffect(() => {
+    if (isOpen || isMobileOpen) {
+      void loadFullIndex()
+    }
+  }, [isMobileOpen, isOpen, loadFullIndex])
 
   const closeSearch = useCallback(() => {
     setIsOpen(false)

@@ -99,7 +99,11 @@ export const mapProfileContent = (data: PrismicProfileData): ProfileContent => {
         year: asOptionalString(item.year),
       }))
       .filter((item) => item.title),
-    githubUsername: asOptionalString(data.github_username),
+    githubUsername: /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/.test(
+      asOptionalString(data.github_username),
+    )
+      ? asOptionalString(data.github_username)
+      : '',
     links: {
       github: '',
       linkedin: asHttpUrl(data.linkedin_url),

@@ -1,6 +1,8 @@
 import type { Route } from 'next'
 import NextLink from 'next/link'
 
+import { toSafeHref } from '@/utils'
+
 import type { PixelButtonProps, PixelButtonVariant } from './PixelButton.types'
 
 const baseClassName =
@@ -28,10 +30,16 @@ export const PixelButton = ({
     .join(' ')
 
   if (external) {
+    const safeHref = toSafeHref(href, '')
+
+    if (!safeHref) {
+      return <span className={classes}>{children}</span>
+    }
+
     return (
       <a
         className={classes}
-        href={href}
+        href={safeHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={ariaLabel}
@@ -41,8 +49,18 @@ export const PixelButton = ({
     )
   }
 
+  const safeHref = toSafeHref(href, '')
+
+  if (!safeHref) {
+    return <span className={classes}>{children}</span>
+  }
+
   return (
-    <NextLink className={classes} href={href as Route} aria-label={ariaLabel}>
+    <NextLink
+      className={classes}
+      href={safeHref as Route}
+      aria-label={ariaLabel}
+    >
       {children}
     </NextLink>
   )

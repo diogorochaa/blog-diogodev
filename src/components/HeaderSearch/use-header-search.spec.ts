@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PostSearchItem } from '@/models/post-search'
@@ -27,10 +27,18 @@ const items: PostSearchItem[] = [
 describe('useHeaderSearch', () => {
   beforeEach(() => {
     vi.useFakeTimers()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ items }),
+      }),
+    )
   })
 
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   it('debounces query before returning results', () => {
@@ -71,6 +79,43 @@ describe('useHeaderSearch', () => {
     expect(onNavigate).toHaveBeenCalledWith('nextjs-prismic')
     expect(result.current.query).toBe('')
     expect(result.current.isOpen).toBe(false)
+  })
+
+  it('loads article text when search opens', async () => {
+    vi.useRealTimers()
+    const onNavigate = vi.fn()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          items: [
+            {
+              ...items[0],
+              text: 'token bucket protege a API',
+            },
+          ],
+        }),
+      }),
+    )
+
+    const { result } = renderHook(() => useHeaderSearch({ items, onNavigate }))
+
+    act(() => {
+      result.current.setIsOpen(true)
+    })
+
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalledWith('/api/search-index')
+    })
+
+    act(() => {
+      result.current.setQuery('token bucket')
+    })
+
+    await waitFor(() => {
+      expect(result.current.results[0]?.slug).toBe('mcp-integracao')
+    })
   })
 
   it('clears query on escape', () => {

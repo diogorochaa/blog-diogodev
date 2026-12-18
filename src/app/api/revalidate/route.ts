@@ -1,3 +1,5 @@
+import { createHash, timingSafeEqual } from 'node:crypto'
+
 import { revalidateTag } from 'next/cache'
 import { NextResponse } from 'next/server'
 
@@ -9,6 +11,13 @@ const getBearerToken = (request: Request) => {
   }
 
   return authorization.slice('Bearer '.length).trim()
+}
+
+const secretsMatch = (received: string, expected: string) => {
+  const receivedHash = createHash('sha256').update(received).digest()
+  const expectedHash = createHash('sha256').update(expected).digest()
+
+  return timingSafeEqual(receivedHash, expectedHash)
 }
 
 export async function POST(request: Request) {
@@ -23,7 +32,7 @@ export async function POST(request: Request) {
 
   const token = getBearerToken(request)
 
-  if (!token || token !== secret) {
+  if (!token || !secretsMatch(token, secret)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

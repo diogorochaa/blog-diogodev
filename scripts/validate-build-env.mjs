@@ -16,19 +16,41 @@ if (!repositoryName) {
   process.exit(1)
 }
 
+const accessToken = process.env.PRISMIC_ACCESS_TOKEN?.trim()
+
+if (!accessToken) {
+  console.error(
+    [
+      'Build abortado: PRISMIC_ACCESS_TOKEN nao esta definido.',
+      'O repositorio Prismic blog-diodev e privado e exige token na CI e na Vercel.',
+    ].join('\n'),
+  )
+  process.exit(1)
+}
+
 if (!process.env.NEXT_PUBLIC_SITE_URL?.trim()) {
   console.warn(
     'Aviso: NEXT_PUBLIC_SITE_URL nao definido. Canonical e Open Graph usarao fallback.',
   )
 }
 
-const controller = new AbortController()
-const timeout = setTimeout(() => controller.abort(), 15_000)
+const PRISMIC_TIMEOUT_MS = 15_000
 
 const getMasterRef = (repository) => {
   const masterRef = repository.refs?.find((ref) => ref.isMasterRef)
 
   return masterRef?.ref
+}
+
+const fetchPrismic = async (url) => {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), PRISMIC_TIMEOUT_MS)
+
+  try {
+    return await fetch(url, { signal: controller.signal })
+  } finally {
+    clearTimeout(timeout)
+  }
 }
 
 const validateSingletonDocument = async ({
@@ -49,7 +71,7 @@ const validateSingletonDocument = async ({
     url.searchParams.set('access_token', accessToken)
   }
 
-  const response = await fetch(url, { signal: controller.signal })
+  const response = await fetchPrismic(url)
 
   if (!response.ok) {
     console.error(
@@ -76,14 +98,9 @@ const validateSingletonDocument = async ({
 
 try {
   const url = new URL('/api/v2', `https://${repositoryName}.cdn.prismic.io`)
-  const accessToken = process.env.PRISMIC_ACCESS_TOKEN
-  const headers = {}
+  url.searchParams.set('access_token', accessToken)
 
-  if (accessToken) {
-    headers.Authorization = `Token ${accessToken}`
-  }
-
-  const response = await fetch(url, { headers, signal: controller.signal })
+  const response = await fetchPrismic(url)
 
   if (!response.ok) {
     console.error(
@@ -114,10 +131,12 @@ try {
   console.log(`Prismic OK: ${repositoryName}`)
 } catch (error) {
   const reason = error instanceof Error ? error.message : 'erro desconhecido'
+  const safeReason = reason.replace(
+    /access_token=[^&\s]+/gi,
+    'access_token=***',
+  )
   console.error(
-    `Build abortado: nao foi possivel contactar o Prismic (${reason}).`,
+    `Build abortado: nao foi possivel contactar o Prismic (${safeReason}).`,
   )
   process.exit(1)
-} finally {
-  clearTimeout(timeout)
 }

@@ -1,10 +1,12 @@
+import { toSafeHref } from '@/utils'
+
 import type { GitHubProjectCardProps } from './GitHubProjectCard.types'
 
 export const GitHubProjectCard = ({ repo }: GitHubProjectCardProps) => {
   return (
     <a
       className="pixel-frame-interactive group flex flex-col gap-4 border-2 border-line bg-surface p-5"
-      href={repo.html_url}
+      href={toSafeHref(repo.html_url)}
       rel="noopener noreferrer"
       target="_blank"
     >

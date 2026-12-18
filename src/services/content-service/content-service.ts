@@ -18,6 +18,7 @@ import {
   asPositiveInteger,
   asRichTextString,
   asString,
+  isMissingPrismicTypeError,
 } from '../prismic-helpers'
 import type {
   PrismicAboutData,
@@ -204,7 +205,7 @@ const getPageByUID = cache(async (uid: string) => {
     const document = await client.getByUID('page', uid)
     return mapPageContent(document.uid ?? uid, document.data as PrismicPageData)
   } catch (error) {
-    if (error instanceof prismic.NotFoundError) {
+    if (isMissingPrismicTypeError(error, 'page')) {
       return undefined
     }
 
@@ -221,7 +222,7 @@ const getPageDocuments = cache(async () => {
     const client = createClient()
     return await client.getAllByType('page')
   } catch (error) {
-    if (error instanceof prismic.NotFoundError) {
+    if (isMissingPrismicTypeError(error, 'page')) {
       return []
     }
 

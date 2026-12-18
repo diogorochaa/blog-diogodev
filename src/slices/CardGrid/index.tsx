@@ -4,6 +4,7 @@ import * as prismic from '@prismicio/client'
 
 import { Grid } from '@/components/Grid'
 import { SectionHeading } from '@/components/SectionHeading'
+import { isExternalHref, toSafeHref } from '@/utils'
 
 import { renderIcon } from '../icon-map'
 import type { PrismicSlice } from '../slice.types'
@@ -19,7 +20,10 @@ const getColumns = (value: string) => {
 }
 
 const getAccentColor = (value: unknown) => {
-  return typeof value === 'string' && value.trim() ? value.trim() : '#22d3ee'
+  return typeof value === 'string' &&
+    /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value.trim())
+    ? value.trim()
+    : '#22d3ee'
 }
 
 export const CardGrid = ({ slice }: CardGridProps) => {
@@ -50,7 +54,7 @@ export const CardGrid = ({ slice }: CardGridProps) => {
           const cardDescription = getTextField(card, 'description')
           const accent = getAccentColor(card.accent)
           const link = card.link as prismic.LinkField | undefined
-          const href = link ? prismic.asLink(link) : null
+          const href = link ? toSafeHref(prismic.asLink(link), '') : null
           const cardKey =
             [cardTitle, cardDescription, href].filter(Boolean).join('-') ||
             JSON.stringify(card)
@@ -77,7 +81,12 @@ export const CardGrid = ({ slice }: CardGridProps) => {
           )
 
           return href ? (
-            <a key={cardKey} href={href}>
+            <a
+              key={cardKey}
+              href={href}
+              target={isExternalHref(href) ? '_blank' : undefined}
+              rel={isExternalHref(href) ? 'noopener noreferrer' : undefined}
+            >
               {content}
             </a>
           ) : (

@@ -11,19 +11,60 @@ import {
   profileFallback,
 } from './github-service.constants'
 
-const isGithubProfile = (value: unknown): value is GithubProfile => {
+const GITHUB_USERNAME_PATTERN =
+  /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/
+
+const GITHUB_HTML_URL_PATTERN = /^https:\/\/github\.com\//i
+const GITHUB_AVATAR_URL_PATTERN =
+  /^https:\/\/avatars\.githubusercontent\.com\//i
+
+export const resolveGithubUsername = (user?: string) => {
+  const candidate = user?.trim() ?? ''
+  return GITHUB_USERNAME_PATTERN.test(candidate) ? candidate : GITHUB_USER
+}
+
+const asNullableString = (value: unknown) => {
+  if (value === undefined || value === null) {
+    return null
+  }
+
+  return typeof value === 'string' ? value : undefined
+}
+
+const toGithubProfile = (value: unknown): GithubProfile | null => {
   if (!value || typeof value !== 'object') {
-    return false
+    return null
   }
 
   const profile = value as Record<string, unknown>
+  const name = asNullableString(profile.name)
+  const company = asNullableString(profile.company)
+  const location = asNullableString(profile.location)
+  const bio = asNullableString(profile.bio)
 
-  return (
-    typeof profile.avatar_url === 'string' &&
-    typeof profile.name === 'string' &&
-    typeof profile.public_repos === 'number' &&
-    typeof profile.followers === 'number'
-  )
+  if (
+    typeof profile.avatar_url !== 'string' ||
+    name === undefined ||
+    company === undefined ||
+    location === undefined ||
+    bio === undefined ||
+    typeof profile.public_repos !== 'number' ||
+    typeof profile.followers !== 'number'
+  ) {
+    return null
+  }
+
+  return {
+    avatar_url: GITHUB_AVATAR_URL_PATTERN.test(profile.avatar_url)
+      ? profile.avatar_url
+      : '',
+    name: name ?? '',
+    company,
+    location,
+    bio,
+    public_repos: profile.public_repos,
+    followers: profile.followers,
+  }
 }
 
 const isRepoArray = (value: unknown): value is Repo[] => {
@@ -39,7 +80,8 @@ const isRepoArray = (value: unknown): value is Repo[] => {
       return (
         typeof repo.id === 'number' &&
         typeof repo.name === 'string' &&
-        typeof repo.html_url === 'string'
+        typeof repo.html_url === 'string' &&
+        GITHUB_HTML_URL_PATTERN.test(repo.html_url)
       )
     })
   )
@@ -47,9 +89,11 @@ const isRepoArray = (value: unknown): value is Repo[] => {
 
 const fetchProfile = cache(
   async (user: string = GITHUB_USER): Promise<GithubProfile | null> => {
+    const resolvedUser = resolveGithubUsername(user)
+
     try {
       const response = await fetch(
-        `${GITHUB_API_BASE_URL}/users/${user}`,
+        `${GITHUB_API_BASE_URL}/users/${encodeURIComponent(resolvedUser)}`,
         githubFetchOptions,
       )
 
@@ -59,7 +103,7 @@ const fetchProfile = cache(
 
       const data: unknown = await response.json()
 
-      return isGithubProfile(data) ? data : null
+      return toGithubProfile(data)
     } catch {
       return null
     }
@@ -69,9 +113,11 @@ const fetchProfile = cache(
 /** One request feeds both the recent repos list and the aggregated stats. */
 const fetchOwnedRepos = cache(
   async (user: string = GITHUB_USER): Promise<Repo[] | null> => {
+    const resolvedUser = resolveGithubUsername(user)
+
     try {
       const response = await fetch(
-        `${GITHUB_API_BASE_URL}/users/${user}/repos?type=owner&sort=updated&per_page=100`,
+        `${GITHUB_API_BASE_URL}/users/${encodeURIComponent(resolvedUser)}/repos?type=owner&sort=updated&per_page=100`,
         githubFetchOptions,
       )
 
@@ -130,14 +176,19 @@ export const buildGithubStats = (
 
 export const GithubService = {
   getProfile: async (user?: string): Promise<GithubProfile> => {
-    return (await fetchProfile(user || GITHUB_USER)) ?? profileFallback
+    return (await fetchProfile(resolveGithubUsername(user))) ?? profileFallback
   },
-  getRepos: async (user?: string): Promise<Repo[]> => {
-    const repos = await fetchOwnedRepos(user || GITHUB_USER)
-    return (repos ?? []).slice(0, GITHUB_RECENT_REPOS_LIMIT)
+  getRepos: async (
+    user?: string,
+    limit = GITHUB_RECENT_REPOS_LIMIT,
+  ): Promise<Repo[]> => {
+    const repos = await fetchOwnedRepos(resolveGithubUsername(user))
+    const normalizedLimit = Math.max(1, Math.trunc(limit))
+
+    return (repos ?? []).slice(0, normalizedLimit)
   },
   getStats: async (user?: string): Promise<GithubStats> => {
-    const resolvedUser = user || GITHUB_USER
+    const resolvedUser = resolveGithubUsername(user)
     const [profile, repos] = await Promise.all([
       fetchProfile(resolvedUser),
       fetchOwnedRepos(resolvedUser),
@@ -145,5 +196,6 @@ export const GithubService = {
 
     return buildGithubStats(profile, repos)
   },
-  getProfileUrl: (user?: string) => `https://github.com/${user || GITHUB_USER}`,
+  getProfileUrl: (user?: string) =>
+    `https://github.com/${resolveGithubUsername(user)}`,
 }

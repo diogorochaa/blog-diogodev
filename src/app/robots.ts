@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/'],
+        disallow: ['/api/', '/slice-simulator'],
       },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,
