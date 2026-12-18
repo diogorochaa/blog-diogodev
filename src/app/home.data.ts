@@ -1,4 +1,5 @@
 import { siteConfig } from '@/config'
+import { getArchiveTags } from '@/lib/blog'
 import { buildPlayerCardStats, getPlayerData } from '@/lib/player'
 import { buildPageMetadata } from '@/lib/seo/buildMetadata'
 
@@ -21,6 +22,7 @@ import type {
 const LATEST_ARTICLES_LIMIT = 3
 const FEATURED_MATCHES_LIMIT = 3
 const HOME_CAREER_LIMIT = 3
+const HOME_TOPICS_LIMIT = 8
 
 export const getHomeContent = () => ContentService.getHomeContent()
 
@@ -45,6 +47,7 @@ export const getHomePageData = async (): Promise<HomePageData> => {
     projects,
     career,
     interests,
+    topics,
   ] = await Promise.all([
     getHomeContent(),
     ContentService.getAboutContent(),
@@ -53,6 +56,7 @@ export const getHomePageData = async (): Promise<HomePageData> => {
     PortfolioService.getProjects(),
     PortfolioService.getCareer(),
     PortfolioService.getInterests(),
+    getArchiveTags(),
   ])
 
   const featuredProjects = await PortfolioService.getFeaturedProjects(
@@ -105,6 +109,7 @@ export const getHomePageData = async (): Promise<HomePageData> => {
     interests,
     latestPosts: postsResult.posts,
     totalPosts: postsResult.totalPosts,
+    topics: topics.slice(0, HOME_TOPICS_LIMIT),
   }
 }
 

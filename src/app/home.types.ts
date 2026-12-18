@@ -43,6 +43,12 @@ export type HomeTrophy = {
   year?: string
 }
 
+export type HomeTopic = {
+  name: string
+  slug: string
+  count: number
+}
+
 export type HomePageData = {
   homeContent: HomeContent
   identity: PlayerIdentity
@@ -63,6 +69,7 @@ export type HomePageData = {
   interests: Interest[]
   latestPosts: BlogPost[]
   totalPosts: number
+  topics: HomeTopic[]
 }
 
 export type HomePageContentProps = HomePageData & {

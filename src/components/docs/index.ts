@@ -1,5 +1,6 @@
 export * from './post-with-toc'
 export * from './reader-mode-toggle'
+export * from './reading-progress'
 export * from './table-of-contents'
 export * from './toc-item'
 export * from './use-active-heading'
