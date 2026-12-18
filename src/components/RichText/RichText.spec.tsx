@@ -95,4 +95,81 @@ describe('RichText', () => {
     ).toBeInTheDocument()
     expect(within(table).getByText('API minimalista')).toBeInTheDocument()
   })
+
+  it('renders images and keeps animated GIFs untouched', () => {
+    render(
+      <RichText
+        field={
+          [
+            {
+              type: 'image',
+              url: 'https://images.prismic.io/blog/demo.gif?auto=format%2Ccompress&w=600',
+              alt: 'Demo animada',
+              copyright: 'Fonte: teste',
+              dimensions: { width: 600, height: 300 },
+            },
+            {
+              type: 'image',
+              url: 'javascript:alert(1)',
+              alt: 'bad',
+              dimensions: { width: 1, height: 1 },
+            },
+            {
+              type: 'image',
+              url: 'https://evil.example/tracker.gif',
+              alt: 'tracker',
+              dimensions: { width: 1, height: 1 },
+            },
+          ] as unknown as RichTextField
+        }
+      />,
+    )
+
+    const image = screen.getByRole('img', { name: 'Demo animada' })
+
+    expect(image.getAttribute('src')).toBe(
+      'https://images.prismic.io/blog/demo.gif?w=600',
+    )
+    expect(image).toHaveAttribute('loading', 'lazy')
+    expect(screen.getByText('Fonte: teste')).toBeInTheDocument()
+    expect(screen.queryByAltText('bad')).not.toBeInTheDocument()
+    expect(screen.queryByAltText('tracker')).not.toBeInTheDocument()
+  })
+
+  it('does not inject embed HTML from the CMS', () => {
+    render(
+      <RichText
+        field={
+          [
+            {
+              type: 'embed',
+              oembed: {
+                embed_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                title: 'Video seguro',
+                provider_name: 'YouTube',
+                html: '<iframe src="https://evil.example"></iframe><script>alert(1)</script>',
+              },
+            },
+            {
+              type: 'embed',
+              oembed: {
+                embed_url: 'javascript:alert(1)',
+                title: 'Embed ruim',
+                html: '<img src=x onerror=alert(1)>',
+              },
+            },
+          ] as unknown as RichTextField
+        }
+      />,
+    )
+
+    expect(screen.getByRole('link', { name: 'Video seguro' })).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    )
+    expect(screen.queryByTitle('Video seguro')).not.toBeInTheDocument()
+    expect(document.querySelector('iframe')).toBeNull()
+    expect(document.querySelector('script')).toBeNull()
+    expect(screen.queryByText('Embed ruim')).not.toBeInTheDocument()
+  })
 })

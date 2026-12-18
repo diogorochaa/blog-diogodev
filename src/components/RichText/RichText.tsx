@@ -10,7 +10,7 @@ import { isExternalHref, toSafeHref } from '@/utils'
 import { getHeadingHtmlTag } from '@/utils/toc/extractTocFromRichText'
 
 import '../../../styles/rich-text.css'
-import { Note } from './components'
+import { Note, RichImage, SafeEmbed } from './components'
 import type { RichTextProps } from './RichText.types'
 
 const HEADING_CLASS_NAMES: Record<string, string> = {
@@ -106,6 +106,23 @@ const createRichTextComponents = (
         </a>
       )
     },
+    image: ({ node }) => (
+      <RichImage
+        url={node.url}
+        alt={node.alt}
+        copyright={node.copyright}
+        width={node.dimensions?.width}
+        height={node.dimensions?.height}
+        linkHref={node.linkTo ? prismic.asLink(node.linkTo) : null}
+      />
+    ),
+    embed: ({ node }) => (
+      <SafeEmbed
+        embedUrl={node.oembed.embed_url}
+        title={node.oembed.title}
+        providerName={node.oembed.provider_name}
+      />
+    ),
     list: ({ children }) => (
       <ul className="rich-text mb-5 ml-5 list-[square] text-[1.0625rem] leading-8 text-ink/85 marker:text-accent sm:ml-8 sm:text-lg">
         {children}
@@ -163,6 +180,13 @@ const tableCellComponents: JSXMapSerializer = {
       </a>
     )
   },
+  embed: ({ node }) => (
+    <SafeEmbed
+      embedUrl={node.oembed.embed_url}
+      title={node.oembed.title}
+      providerName={node.oembed.provider_name}
+    />
+  ),
 }
 
 const prismicTableComponents = {
