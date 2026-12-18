@@ -1,6 +1,7 @@
 import * as prismic from '@prismicio/client'
 import { type JSXMapSerializer, PrismicRichText } from '@prismicio/react'
 
+import { SafeEmbed } from '@/components/RichText/components'
 import { isExternalHref, toSafeHref } from '@/utils'
 
 type CompactRichTextProps = {
@@ -44,6 +45,13 @@ const components: JSXMapSerializer = {
     <pre className="mt-3 overflow-x-auto border-2 border-line bg-bg p-4 font-mono text-sm text-ink">
       {children}
     </pre>
+  ),
+  embed: ({ node }) => (
+    <SafeEmbed
+      embedUrl={node.oembed.embed_url}
+      title={node.oembed.title}
+      providerName={node.oembed.provider_name}
+    />
   ),
 }
 

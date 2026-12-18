@@ -12,11 +12,14 @@ import { useToc, useTocNavigation } from './use-toc'
 type TableOfContentsProps = {
   items: TocItemType[]
   containerId?: string
+  /** Reader mode: tucks the desktop sidebar to the edge until hover/focus. */
+  collapsed?: boolean
 }
 
 export const TableOfContents = ({
   items,
   containerId = 'post-content',
+  collapsed = false,
 }: TableOfContentsProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const drawerId = useId()
@@ -62,7 +65,14 @@ export const TableOfContents = ({
 
   return (
     <>
-      <aside className="sticky top-24 z-20 hidden max-h-[calc(100vh-7rem)] w-full self-start overflow-y-auto overscroll-contain border-2 border-line-strong bg-bg p-4 lg:block">
+      <aside
+        aria-label="Índice do artigo"
+        className={
+          collapsed
+            ? 'fixed top-28 left-0 z-30 hidden max-h-[calc(100vh-8rem)] w-60 -translate-x-[calc(100%-0.75rem)] overflow-y-auto overscroll-contain border-2 border-line-strong bg-bg p-4 opacity-60 transition-[transform,opacity] duration-200 hover:translate-x-0 hover:opacity-100 focus-within:translate-x-0 focus-within:opacity-100 motion-reduce:transition-none lg:block'
+            : 'sticky top-24 z-20 hidden max-h-[calc(100vh-7rem)] w-full self-start overflow-y-auto overscroll-contain border-2 border-line-strong bg-bg p-4 lg:block'
+        }
+      >
         <TocNav
           items={resolvedItems}
           activeId={activeId}
