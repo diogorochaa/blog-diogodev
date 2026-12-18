@@ -1,3 +1,5 @@
+import { serializeJsonLd } from './serializeJsonLd'
+
 type JsonLdValue = Record<string, unknown>
 
 export type JsonLdProps = {
@@ -9,13 +11,26 @@ export const JsonLd = ({ data }: JsonLdProps) => {
 
   return (
     <>
-      {items.map((item) => (
-        <script
-          key={JSON.stringify(item)}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(item) }}
-        />
-      ))}
+      {items.map((item) => {
+        const json = serializeJsonLd(item)
+        const key = [
+          item['@type'],
+          item['@id'],
+          item.url,
+          item.name,
+          item.headline,
+        ]
+          .filter((value) => typeof value === 'string' && value)
+          .join('|')
+
+        return (
+          <script
+            key={key || json}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: json }}
+          />
+        )
+      })}
     </>
   )
 }

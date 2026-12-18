@@ -152,6 +152,7 @@ const getAllPosts = cache(async (): Promise<BlogPost[]> => {
 })
 
 export const PostService = {
+  getList: getAllPosts,
   getAll: async ({ limit = 10, currentPage = 1 }: GetPostAllParams = {}) => {
     const posts = await getAllPosts()
     const normalizedLimit = Math.max(1, limit)
@@ -193,10 +194,6 @@ export const PostService = {
     } catch (error) {
       if (error instanceof prismic.NotFoundError) {
         return undefined
-      }
-
-      if (isPrismicNetworkError(error) && shouldFailOnNetworkError()) {
-        throw error
       }
 
       throw error
@@ -266,6 +263,19 @@ export const PostService = {
       tags: post.frontmatter.tags,
       date: post.frontmatter.date,
       readingTime: post.readingTime,
+    }))
+  },
+  getSearchIndexWithContent: async () => {
+    const posts = await getAllPosts()
+
+    return posts.map((post) => ({
+      slug: post.slug,
+      title: post.frontmatter.title,
+      description: post.frontmatter.description,
+      tags: post.frontmatter.tags,
+      date: post.frontmatter.date,
+      readingTime: post.readingTime,
+      text: prismic.asText(post.body).trim(),
     }))
   },
 }

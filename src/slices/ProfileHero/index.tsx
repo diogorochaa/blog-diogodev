@@ -1,5 +1,6 @@
 import * as prismic from '@prismicio/client'
-import { PrismicRichText } from '@prismicio/react'
+
+import { CompactRichText } from '@/components/CompactRichText'
 
 import type { PrismicSlice } from '../slice.types'
 import { getRichTextField, getTextField } from '../slice.types'
@@ -52,9 +53,9 @@ export const ProfileHero = ({ slice }: ProfileHeroProps) => {
           </h2>
         ) : null}
 
-        {prismic.asText(subtitle) ? (
+        {subtitle && prismic.asText(subtitle) ? (
           <div className="max-w-2xl text-base leading-relaxed text-ink/85 md:text-lg">
-            <PrismicRichText field={subtitle} />
+            <CompactRichText field={subtitle} className="" />
           </div>
         ) : null}
       </div>

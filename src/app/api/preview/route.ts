@@ -14,6 +14,12 @@ export async function GET(request: NextRequest) {
     )
   }
 
+  const previewToken = request.nextUrl.searchParams.get('token')?.trim()
+
+  if (!previewToken) {
+    return NextResponse.redirect(new URL('/', request.url))
+  }
+
   const client = createClient()
 
   return await redirectToPreviewURL({ client, request })

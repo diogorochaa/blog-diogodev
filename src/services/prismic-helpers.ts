@@ -72,7 +72,19 @@ const asLinkUrl = (value: unknown) => {
 
 export const asHttpUrl = (value: unknown) => {
   const url = asLinkUrl(value)
-  return /^https?:\/\//i.test(url) ? url : ''
+
+  try {
+    const parsed = new URL(url)
+    const isHttp = parsed.protocol === 'http:' || parsed.protocol === 'https:'
+
+    if (!isHttp || parsed.username || parsed.password) {
+      return ''
+    }
+
+    return url
+  } catch {
+    return ''
+  }
 }
 
 export const asGroup = (value: unknown): Record<string, unknown>[] => {
@@ -106,4 +118,31 @@ export const asDateString = (value: unknown) => {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)
     ? value.slice(0, 10)
     : ''
+}
+
+const getErrorText = (error: unknown) => {
+  if (!error || typeof error !== 'object') {
+    return ''
+  }
+
+  const message = error instanceof Error ? error.message : ''
+  const response =
+    'response' in error && error.response && typeof error.response === 'object'
+      ? error.response
+      : null
+  const responseMessage =
+    response && 'message' in response && typeof response.message === 'string'
+      ? response.message
+      : ''
+
+  return `${message} ${responseMessage}`
+}
+
+/** Optional types unpublished in Prismic fail queries on `my.<type>.uid`. */
+export const isMissingPrismicTypeError = (error: unknown, type: string) => {
+  if (error instanceof prismic.NotFoundError) {
+    return true
+  }
+
+  return getErrorText(error).includes(`my.${type}.uid`)
 }

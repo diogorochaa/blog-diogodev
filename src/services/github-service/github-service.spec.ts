@@ -35,6 +35,27 @@ describe('GithubService', () => {
     expect(profile.public_repos).toBe(10)
   })
 
+  it('accepts a GitHub profile whose display name is null', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        avatar_url: 'https://github.com/avatar.png',
+        name: null,
+        company: null,
+        location: 'Brasil',
+        bio: null,
+        public_repos: 4,
+        followers: 2,
+      }),
+    })
+
+    const profile = await GithubService.getProfile()
+
+    expect(profile.name).toBe('')
+    expect(profile.public_repos).toBe(4)
+    expect(profile.location).toBe('Brasil')
+  })
+
   it('returns fallback profile when github responds with invalid data', async () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -74,6 +95,26 @@ describe('GithubService', () => {
 
     expect(repos).toHaveLength(1)
     expect(repos[0].name).toBe('repo-teste')
+  })
+
+  it('honors an explicit repo limit above the default recent list', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () =>
+        Array.from({ length: 8 }, (_, index) => ({
+          id: index + 1,
+          name: `repo-${index + 1}`,
+          description: null,
+          html_url: `https://github.com/diogorochaa/repo-${index + 1}`,
+          language: 'TypeScript',
+          stargazers_count: 1,
+          forks_count: 0,
+        })),
+    })
+
+    const repos = await GithubService.getRepos(undefined, 8)
+
+    expect(repos).toHaveLength(8)
   })
 
   it('returns empty repos when github request fails', async () => {
@@ -147,6 +188,31 @@ describe('GithubService', () => {
         { name: 'Python', repos: 1 },
       ],
     })
+  })
+
+  it('ignores unsafe github usernames and keeps requests on api.github.com', async () => {
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        avatar_url: 'https://avatars.githubusercontent.com/u/1',
+        name: 'Diogo Rocha',
+        company: null,
+        location: null,
+        bio: null,
+        public_repos: 1,
+        followers: 1,
+      }),
+    })
+
+    await GithubService.getProfile('../evil')
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.github.com/users/diogorochaa',
+      expect.any(Object),
+    )
+    expect(GithubService.getProfileUrl('javascript:alert(1)')).toBe(
+      'https://github.com/diogorochaa',
+    )
   })
 
   it('flags stats as unavailable when the profile request fails', async () => {

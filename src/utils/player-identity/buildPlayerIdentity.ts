@@ -1,11 +1,7 @@
 import type { GithubProfile, ProfileContent } from '@/models'
 
 export type SocialLinkKind =
-  | 'github'
-  | 'linkedin'
-  | 'instagram'
-  | 'twitter'
-  | 'email'
+  'github' | 'linkedin' | 'instagram' | 'twitter' | 'email'
 
 export type SocialLink = {
   kind: SocialLinkKind

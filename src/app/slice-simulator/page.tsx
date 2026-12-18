@@ -3,6 +3,7 @@ import {
   SliceSimulator,
   type SliceSimulatorParams,
 } from '@slicemachine/adapter-next/simulator'
+import { notFound } from 'next/navigation'
 
 import { SliceRenderer } from '@/components/SliceRenderer'
 import type { PrismicSlice } from '@/slices/slice.types'
@@ -10,6 +11,10 @@ import type { PrismicSlice } from '@/slices/slice.types'
 export default async function SliceSimulatorPage({
   searchParams,
 }: SliceSimulatorParams) {
+  if (process.env.NODE_ENV === 'production') {
+    notFound()
+  }
+
   const { state } = await searchParams
   const slices = getSlices(state) as PrismicSlice[]
   const renderedSlices = await SliceRenderer({ slices })

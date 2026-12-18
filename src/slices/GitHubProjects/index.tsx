@@ -1,8 +1,8 @@
-import NextLink from 'next/link'
-
 import { GitHubProjectCard } from '@/components/GitHubProjectCard'
 import { SectionHeading } from '@/components/SectionHeading'
 import type { Repo } from '@/models'
+import { GithubService } from '@/services'
+import { toSafeHref } from '@/utils'
 
 import type { PrismicSlice } from '../slice.types'
 import { getTextField } from '../slice.types'
@@ -10,9 +10,14 @@ import { getTextField } from '../slice.types'
 type GitHubProjectsProps = {
   slice: PrismicSlice
   repos: Repo[]
+  githubUrl?: string
 }
 
-export const GitHubProjects = ({ slice, repos }: GitHubProjectsProps) => {
+export const GitHubProjects = ({
+  slice,
+  repos,
+  githubUrl = GithubService.getProfileUrl(),
+}: GitHubProjectsProps) => {
   const primary = slice.primary
   const heading = getTextField(primary, 'heading', 'Projetos em destaque')
   const emptyText = getTextField(
@@ -26,6 +31,7 @@ export const GitHubProjects = ({ slice, repos }: GitHubProjectsProps) => {
     'Visite meu GitHub',
   )
   const layout = getTextField(primary, 'layout', 'grid')
+  const safeGithubUrl = toSafeHref(githubUrl, '')
 
   return (
     <section className="flex flex-col gap-8">
@@ -46,14 +52,16 @@ export const GitHubProjects = ({ slice, repos }: GitHubProjectsProps) => {
       ) : (
         <p className="text-center text-muted">
           {emptyText}{' '}
-          <NextLink
-            href="https://github.com/diogorochaa"
-            className="font-semibold text-accent-soft underline decoration-2 underline-offset-4 hover:text-accent"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {githubLinkLabel}
-          </NextLink>
+          {safeGithubUrl ? (
+            <a
+              href={safeGithubUrl}
+              className="font-semibold text-accent-soft underline decoration-2 underline-offset-4 hover:text-accent"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {githubLinkLabel}
+            </a>
+          ) : null}
         </p>
       )}
     </section>

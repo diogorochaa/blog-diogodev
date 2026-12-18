@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BlogPost } from '@/models'
 import type { PrismicSlice } from '@/slices/slice.types'
@@ -7,18 +7,30 @@ import type { PrismicSlice } from '@/slices/slice.types'
 import { SliceRenderer } from './SliceRenderer'
 
 const serviceMocks = vi.hoisted(() => ({
-  getAll: vi.fn(),
+  getList: vi.fn(),
   getProfile: vi.fn(),
   getRepos: vi.fn(),
+  getProfileUrl: vi.fn((user?: string) =>
+    user ? `https://github.com/${user}` : 'https://github.com/diogorochaa',
+  ),
+}))
+
+const playerMocks = vi.hoisted(() => ({
+  getPlayerData: vi.fn(),
+}))
+
+vi.mock('@/lib/player', () => ({
+  getPlayerData: playerMocks.getPlayerData,
 }))
 
 vi.mock('@/services', () => ({
   GithubService: {
     getProfile: serviceMocks.getProfile,
     getRepos: serviceMocks.getRepos,
+    getProfileUrl: serviceMocks.getProfileUrl,
   },
   PostService: {
-    getAll: serviceMocks.getAll,
+    getList: serviceMocks.getList,
   },
 }))
 
@@ -63,6 +75,21 @@ const makePost = (slug: string, title: string, tags: string[]): BlogPost => ({
 })
 
 describe('SliceRenderer', () => {
+  beforeEach(() => {
+    playerMocks.getPlayerData.mockResolvedValue({
+      githubUsername: 'octocat',
+      github: {
+        avatar_url: '',
+        name: 'Octocat',
+        company: null,
+        location: null,
+        bio: null,
+        public_repos: 2,
+        followers: 3,
+      },
+    })
+  })
+
   afterEach(() => {
     vi.clearAllMocks()
   })
@@ -81,19 +108,18 @@ describe('SliceRenderer', () => {
 
     expect(screen.getByText('Rich text')).toBeInTheDocument()
     expect(screen.getByText('Table section')).toBeInTheDocument()
-    expect(serviceMocks.getAll).not.toHaveBeenCalled()
+    expect(serviceMocks.getList).not.toHaveBeenCalled()
     expect(serviceMocks.getProfile).not.toHaveBeenCalled()
     expect(serviceMocks.getRepos).not.toHaveBeenCalled()
+    expect(playerMocks.getPlayerData).not.toHaveBeenCalled()
   })
 
   it('filters post slices by tag ignoring case and respects limit', async () => {
-    serviceMocks.getAll.mockResolvedValue({
-      posts: [
-        makePost('react-a', 'React A', ['React']),
-        makePost('node', 'Node', ['Node']),
-        makePost('react-b', 'React B', ['react']),
-      ],
-    })
+    serviceMocks.getList.mockResolvedValue([
+      makePost('react-a', 'React A', ['React']),
+      makePost('node', 'Node', ['Node']),
+      makePost('react-b', 'React B', ['react']),
+    ])
     const slices: PrismicSlice[] = [
       {
         slice_type: 'posts_feed',
@@ -110,7 +136,7 @@ describe('SliceRenderer', () => {
     expect(screen.getByText('React A')).toBeInTheDocument()
     expect(screen.queryByText('React B')).not.toBeInTheDocument()
     expect(screen.queryByText('Node')).not.toBeInTheDocument()
-    expect(serviceMocks.getAll).toHaveBeenCalledWith({ limit: 100 })
+    expect(serviceMocks.getList).toHaveBeenCalledOnce()
   })
 
   it('uses provided repos without fetching GitHub repos again', async () => {
@@ -152,5 +178,36 @@ describe('SliceRenderer', () => {
     expect(screen.getByText('repo-a')).toBeInTheDocument()
     expect(screen.queryByText('repo-b')).not.toBeInTheDocument()
     expect(serviceMocks.getRepos).not.toHaveBeenCalled()
+    expect(playerMocks.getPlayerData).toHaveBeenCalledOnce()
+  })
+
+  it('loads GitHub repos for the profile username and CMS limit', async () => {
+    serviceMocks.getRepos.mockResolvedValue([
+      {
+        id: 1,
+        name: 'repo-a',
+        description: null,
+        html_url: 'https://github.com/octocat/repo-a',
+        language: 'TypeScript',
+        stargazers_count: 1,
+        forks_count: 0,
+      },
+    ])
+
+    render(
+      await SliceRenderer({
+        slices: [
+          {
+            slice_type: 'github_projects',
+            primary: {
+              max_projects: 8,
+            },
+          },
+        ],
+      }),
+    )
+
+    expect(serviceMocks.getRepos).toHaveBeenCalledWith('octocat', 8)
+    expect(screen.getByText('repo-a')).toBeInTheDocument()
   })
 })

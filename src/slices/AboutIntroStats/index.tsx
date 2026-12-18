@@ -1,7 +1,7 @@
 import * as prismic from '@prismicio/client'
-import { PrismicRichText } from '@prismicio/react'
 import Image from 'next/image'
 
+import { CompactRichText } from '@/components/CompactRichText'
 import type { GithubProfile } from '@/models'
 
 import type { PrismicSlice } from '../slice.types'
@@ -51,9 +51,9 @@ export const AboutIntroStats = ({ slice, profile }: AboutIntroStatsProps) => {
           </h3>
         ) : null}
 
-        {prismic.asText(intro) ? (
+        {intro && prismic.asText(intro) ? (
           <div className="space-y-2 text-base leading-relaxed text-ink/85 sm:text-lg md:text-xl">
-            <PrismicRichText field={intro} />
+            <CompactRichText field={intro} className="" />
           </div>
         ) : null}
 

@@ -6,6 +6,7 @@ import {
 } from '@prismicio/react'
 import { createElement, type ReactNode } from 'react'
 
+import { isExternalHref, toSafeHref } from '@/utils'
 import { getHeadingHtmlTag } from '@/utils/toc/extractTocFromRichText'
 
 import '../../../styles/rich-text.css'
@@ -46,12 +47,11 @@ type PrismicTableBlock = {
 type RichTextBlock = prismic.RichTextField[number] | PrismicTableBlock
 
 const getRichTextLinkProps = (linkField: prismic.LinkField) => {
-  const href = prismic.asLink(linkField) || '#'
-  const isExternal = /^https?:\/\//.test(href)
+  const href = toSafeHref(prismic.asLink(linkField))
 
   return {
     href,
-    isExternal,
+    isExternal: isExternalHref(href),
   }
 }
 

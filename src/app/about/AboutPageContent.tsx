@@ -13,6 +13,7 @@ import { RetroBadge } from '@/components/RetroBadge'
 import { ScoreBoard } from '@/components/ScoreBoard'
 import { SliceRenderer } from '@/components/SliceRenderer'
 import { buildPlayerCardStats } from '@/lib/player'
+import { toSafeHref } from '@/utils'
 import { getExperienceYears } from '@/utils/player-identity'
 
 import type { AboutPageContentProps } from './about.types'
@@ -156,7 +157,7 @@ export const AboutPageContent = ({
           <p className="text-muted">
             {aboutContent.emptyProjectsText}{' '}
             <a
-              href={githubUrl}
+              href={toSafeHref(githubUrl)}
               className="font-semibold text-accent-soft underline decoration-2 underline-offset-4 hover:text-accent"
               rel="noopener noreferrer"
               target="_blank"

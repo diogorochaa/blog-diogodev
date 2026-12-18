@@ -1,6 +1,8 @@
 import * as prismic from '@prismicio/client'
 import { type JSXMapSerializer, PrismicRichText } from '@prismicio/react'
 
+import { isExternalHref, toSafeHref } from '@/utils'
+
 type CompactRichTextProps = {
   field: prismic.RichTextField
   className?: string
@@ -14,8 +16,8 @@ const components: JSXMapSerializer = {
     <strong className="font-semibold text-ink">{children}</strong>
   ),
   hyperlink: ({ node, children }) => {
-    const href = prismic.asLink(node.data) || '#'
-    const isExternal = /^https?:\/\//.test(href)
+    const href = toSafeHref(prismic.asLink(node.data))
+    const isExternal = isExternalHref(href)
 
     return (
       <a

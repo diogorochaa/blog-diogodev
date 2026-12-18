@@ -1,3 +1,4 @@
+import { getPlayerData } from '@/lib/player'
 import type { BlogPost, GithubProfile, Repo } from '@/models'
 import { GithubService, PostService } from '@/services'
 import { components } from '@/slices'
@@ -17,6 +18,13 @@ const getSliceLimit = (slice: PrismicSlice, fallback: number) => {
   return Math.max(
     1,
     Math.trunc(getNumberField(slice.primary, 'limit', fallback)),
+  )
+}
+
+const getGithubProjectsLimit = (slice: PrismicSlice) => {
+  return Math.max(
+    1,
+    Math.trunc(getNumberField(slice.primary, 'max_projects', 6)),
   )
 }
 
@@ -52,6 +60,12 @@ const needsRepos = (slices: PrismicSlice[]) => {
   return slices.some((slice) => slice.slice_type === 'github_projects')
 }
 
+const getRequestedRepoLimit = (slices: PrismicSlice[]) => {
+  return slices
+    .filter((slice) => slice.slice_type === 'github_projects')
+    .reduce((limit, slice) => Math.max(limit, getGithubProjectsLimit(slice)), 1)
+}
+
 export const SliceRenderer = async ({
   slices = [],
   profile,
@@ -62,14 +76,28 @@ export const SliceRenderer = async ({
     return null
   }
 
+  const shouldFetchProfile = needsProfile(slices) && !profile
+  const shouldFetchRepos = needsRepos(slices) && !repos
+  const shouldResolveGithubUser =
+    shouldFetchProfile || shouldFetchRepos || needsRepos(slices)
+  const player = shouldResolveGithubUser ? await getPlayerData() : undefined
+  const githubUsername = player?.githubUsername
+
   const resolvedPosts =
-    posts ??
-    (needsPosts(slices) ? (await PostService.getAll({ limit: 100 })).posts : [])
+    posts ?? (needsPosts(slices) ? await PostService.getList() : [])
   const resolvedProfile =
-    profile ??
-    (needsProfile(slices) ? await GithubService.getProfile() : undefined)
+    profile ?? (shouldFetchProfile ? player?.github : undefined)
   const resolvedRepos =
-    repos ?? (needsRepos(slices) ? await GithubService.getRepos() : [])
+    repos ??
+    (shouldFetchRepos
+      ? await GithubService.getRepos(
+          githubUsername,
+          getRequestedRepoLimit(slices),
+        )
+      : [])
+  const githubUrl = needsRepos(slices)
+    ? GithubService.getProfileUrl(githubUsername)
+    : undefined
 
   return (
     <div className="flex flex-col gap-10 sm:gap-12">
@@ -104,16 +132,12 @@ export const SliceRenderer = async ({
               />
             )
           case 'github_projects': {
-            const maxProjects = Math.max(
-              1,
-              Math.trunc(getNumberField(slice.primary, 'max_projects', 6)),
-            )
-
             return (
               <components.github_projects
                 key={key}
                 slice={slice}
-                repos={resolvedRepos.slice(0, maxProjects)}
+                repos={resolvedRepos.slice(0, getGithubProjectsLimit(slice))}
+                githubUrl={githubUrl}
               />
             )
           }

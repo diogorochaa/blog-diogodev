@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 
 import { siteConfig } from '@/config'
 import { getArchiveTags } from '@/lib/blog'
-import { PortfolioService, PostService } from '@/services'
+import { ContentService, PortfolioService, PostService } from '@/services'
 
 import { BLOG_POSTS_PER_PAGE } from './blog/blog.constants'
 
@@ -11,12 +11,15 @@ export const revalidate = 60
 const toAbsoluteUrl = (path: string) => new URL(path, siteConfig.url).toString()
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ numbPages }, slugs, tags, projectUids] = await Promise.all([
-    PostService.getAll({ limit: BLOG_POSTS_PER_PAGE }),
-    PostService.getAllSlugs(),
-    getArchiveTags(),
-    PortfolioService.getProjectUIDs(),
-  ])
+  const [{ numbPages }, slugs, tags, projectUids, pageUids] = await Promise.all(
+    [
+      PostService.getAll({ limit: BLOG_POSTS_PER_PAGE }),
+      PostService.getAllSlugs(),
+      getArchiveTags(),
+      PortfolioService.getProjectUIDs(),
+      ContentService.getPageUIDs(),
+    ],
+  )
   const lastModified = new Date()
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -50,11 +53,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified,
   }))
 
+  const pageRoutes: MetadataRoute.Sitemap = pageUids.map((uid) => ({
+    url: toAbsoluteUrl(`/pages/${uid}`),
+    lastModified,
+  }))
+
   return [
     ...staticRoutes,
     ...paginationRoutes,
     ...tagRoutes,
     ...postRoutes,
     ...projectRoutes,
+    ...pageRoutes,
   ]
 }

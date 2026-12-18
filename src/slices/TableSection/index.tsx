@@ -3,6 +3,7 @@ import { PrismicTable } from '@prismicio/react'
 import type { ReactNode } from 'react'
 
 import { SectionHeading } from '@/components/SectionHeading'
+import { isExternalHref, toSafeHref } from '@/utils'
 
 import type { PrismicSlice } from '../slice.types'
 import { getTableField, getTextField } from '../slice.types'
@@ -46,6 +47,26 @@ const tableComponents = {
     <strong className="font-semibold text-ink">{children}</strong>
   ),
   em: ({ children }: { children: ReactNode }) => <em>{children}</em>,
+  hyperlink: ({
+    node,
+    children,
+  }: {
+    node: { data: prismic.LinkField }
+    children: ReactNode
+  }) => {
+    const href = toSafeHref(prismic.asLink(node.data))
+    const isExternal = isExternalHref(href)
+
+    return (
+      <a
+        href={href}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
+      >
+        {children}
+      </a>
+    )
+  },
 }
 
 export const TableSection = ({ slice }: TableSectionProps) => {
