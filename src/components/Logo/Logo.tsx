@@ -9,10 +9,10 @@ export const Logo = () => {
       aria-label="Diogo FC — página inicial"
       className="group inline-flex min-h-11 min-w-0 items-center gap-3"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-line-strong bg-surface transition-transform duration-100 group-hover:-translate-y-0.5 motion-reduce:transition-none">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-surface transition-transform duration-500 ease-(--ease-apple) group-hover:scale-105 motion-reduce:transition-none">
         <PixelSprite name="crest" scale={3} />
       </span>
-      <span className="truncate font-pixel text-xs text-ink transition-colors group-hover:text-accent sm:text-sm">
+      <span className="truncate text-base font-semibold tracking-tight text-ink transition-colors group-hover:text-accent">
         Diogo <span className="text-accent">FC</span>
       </span>
     </Link>

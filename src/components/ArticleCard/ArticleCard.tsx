@@ -1,7 +1,6 @@
 import type { Route } from 'next'
 import NextLink from 'next/link'
 
-import { PixelSprite } from '@/components/PixelSprite'
 import { RetroBadge } from '@/components/RetroBadge'
 import { formatDate, toIsoDate } from '@/utils'
 
@@ -18,27 +17,27 @@ export const ArticleCard = ({
   const { title, description, date, tags } = post.frontmatter
 
   return (
-    <article className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-2 border-line bg-surface p-4 transition-colors hover:border-accent focus-within:border-accent sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:items-center sm:gap-x-6 sm:p-5">
-      <p className="flex flex-col items-start gap-1 sm:items-center">
-        <span className="pixel-label text-[8px] text-muted">Fase</span>
-        <span className="font-pixel text-lg text-accent sm:text-xl">
+    <article className="pixel-frame-interactive group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 p-5 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:items-center sm:gap-x-7 sm:p-7">
+      <p className="flex flex-col items-start gap-0.5 sm:items-center">
+        <span className="text-[11px] font-medium text-muted">Fase</span>
+        <span className="text-2xl font-bold text-accent tabular-nums sm:text-3xl">
           {formatStage(stage)}
         </span>
       </p>
 
       <div className="flex min-w-0 flex-col gap-2">
-        <Heading className="font-display text-lg leading-snug font-bold text-ink sm:text-xl">
+        <Heading className="text-xl leading-snug font-semibold tracking-tight text-ink sm:text-2xl">
           <NextLink
             href={`/blog/${post.slug}` as Route}
-            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+            className="after:absolute after:inset-0 after:rounded-[24px] after:content-[''] focus-visible:outline-none"
           >
             {title}
           </NextLink>
         </Heading>
-        <p className="line-clamp-2 text-sm leading-relaxed text-muted">
+        <p className="line-clamp-2 text-base leading-relaxed text-muted">
           {description}
         </p>
-        <p className="text-xs text-muted">
+        <p className="text-sm text-muted">
           <time dateTime={toIsoDate(date)}>{formatDate(date)}</time>
           <span aria-hidden> · </span>
           {post.readingTime} min de leitura
@@ -47,9 +46,8 @@ export const ArticleCard = ({
 
       <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end">
         {tags[0] ? <RetroBadge>{tags[0]}</RetroBadge> : <span />}
-        <span className="pixel-label flex items-center gap-2 text-[9px] text-ink transition-colors group-hover:text-accent">
-          <PixelSprite name="cursor" scale={2} />
-          Jogar
+        <span className="flex items-center gap-1 text-base text-accent transition-transform duration-500 group-hover:translate-x-1">
+          Ler <span aria-hidden>›</span>
         </span>
       </div>
     </article>

@@ -1,25 +1,11 @@
-import { PitchRadar } from '@/components/PitchRadar'
+import type { Route } from 'next'
+import NextLink from 'next/link'
+
 import { PixelButton } from '@/components/PixelButton'
-import { PixelSprite } from '@/components/PixelSprite'
-import { RetroMenu } from '@/components/RetroMenu'
 
 import type { HomeHeroProps } from './HomeHero.types'
 
 const HERO_LINK_KINDS = new Set(['github', 'linkedin'])
-
-const toClubName = (name: string) =>
-  `${(name.split(' ')[0] || name).toUpperCase()} FC`
-
-/** Broadcast name plate format: "Diogo Rocha" → "D. Rocha". */
-const toPlateName = (name: string) => {
-  const parts = name.trim().split(/\s+/)
-
-  if (parts.length < 2) {
-    return name
-  }
-
-  return `${parts[0].charAt(0)}. ${parts[parts.length - 1]}`
-}
 
 export const HomeHero = ({
   identity,
@@ -27,136 +13,102 @@ export const HomeHero = ({
   title,
   subtitle,
   menuItems,
+  featured,
 }: HomeHeroProps) => {
   const heroLinks = identity.links.filter((link) =>
     HERO_LINK_KINDS.has(link.kind),
   )
-  const clubName = toClubName(identity.name)
-  const plateDetail = [identity.position, identity.shirtNumber]
-    .filter((value) => value !== null && value !== '')
-    .join(' ')
+  const eyebrow = badge || identity.role
+  const headline = title || identity.name
 
   return (
     <section
       aria-labelledby="hero-title"
-      className="screen-enter relative grid overflow-hidden border-2 border-line-strong shadow-pixel lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
+      className="pitch-surface relative -mx-4 overflow-hidden px-4 pt-10 pb-6 text-center sm:-mx-6 sm:px-6 sm:pt-20"
     >
-      <div className="pitch-surface relative flex flex-col gap-6 p-5 sm:p-8">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-10 hidden w-0.5 bg-pitch-line/60 sm:block"
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 right-10 hidden h-60 w-60 translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-pitch-line/60 sm:block"
-        />
-
-        <div className="relative flex flex-wrap items-center justify-between gap-3">
-          <p className="hud-glass flex items-center gap-3 px-3 py-2">
-            <PixelSprite name="crest" scale={2} />
-            <span className="font-pixel text-sm text-ink">{clubName}</span>
-            <span aria-hidden className="font-pixel text-lg text-score">
-              0-0
-            </span>
+      <div className="mx-auto flex max-w-4xl flex-col items-center gap-6">
+        {eyebrow ? (
+          <p className="hero-rise text-sm font-semibold text-accent">
+            {eyebrow}
           </p>
-          {badge ? (
-            <p className="on-pitch flex items-center gap-2 font-pixel text-lg text-score">
-              <PixelSprite name="clock" scale={2} />
-              {badge}
-            </p>
-          ) : null}
-        </div>
+        ) : null}
 
-        <p
-          aria-hidden
-          className="hud-title relative font-pixel text-4xl leading-none text-accent sm:text-6xl xl:text-7xl"
+        <h1
+          id="hero-title"
+          className="hero-rise bg-linear-to-b from-white from-30% to-neutral-500 bg-clip-text text-5xl leading-[1.04] font-bold tracking-tighter text-transparent [animation-delay:80ms] sm:text-7xl lg:text-8xl"
         >
-          {clubName}
-        </p>
+          {headline}
+        </h1>
 
-        <div className="hud-glass relative flex max-w-xl flex-col gap-3 p-5">
-          <h1
-            id="hero-title"
-            className="font-display text-3xl font-extrabold text-ink sm:text-5xl"
-          >
-            {identity.name}
-          </h1>
-          {identity.role ? (
-            <p className="pixel-label text-xs text-score sm:text-sm">
-              {identity.role}
-            </p>
-          ) : null}
-          {identity.specialties.length > 0 ? (
-            <p className="pixel-label text-muted">
-              {identity.specialties.join(' · ')}
-            </p>
-          ) : null}
-          {title ? (
-            <p className="mt-2 text-xl leading-snug font-semibold text-ink sm:text-2xl">
-              {title}
-            </p>
-          ) : null}
-          {subtitle ? (
-            <p className="text-base leading-relaxed text-muted sm:text-lg">
-              {subtitle}
-            </p>
-          ) : null}
-        </div>
+        {subtitle ? (
+          <p className="hero-rise max-w-2xl text-lg leading-snug text-muted [animation-delay:160ms] sm:text-2xl">
+            {subtitle}
+          </p>
+        ) : null}
 
-        <div className="relative flex flex-wrap items-center gap-3">
-          <PixelButton href="#player-card">Começar carreira</PixelButton>
-          <PixelButton href="/projects" variant="secondary">
-            Ver partidas
+        <div className="hero-rise flex flex-wrap items-center justify-center gap-3 [animation-delay:240ms]">
+          {featured ? (
+            <PixelButton href={featured.href}>Ler o último artigo</PixelButton>
+          ) : (
+            <PixelButton href="#player-card">Começar</PixelButton>
+          )}
+          <PixelButton href="#topics" variant="ghost">
+            Ver trilhas <span aria-hidden>›</span>
           </PixelButton>
           {heroLinks.map((link) => (
             <PixelButton
               key={link.kind}
               href={link.href}
               external
-              variant="secondary"
+              variant="ghost"
             >
               {link.label}
               <span className="sr-only"> (abre em nova aba)</span>
             </PixelButton>
           ))}
         </div>
-
-        <div className="relative mt-auto flex items-end justify-between gap-4 pt-4">
-          <p className="on-pitch flex flex-col gap-1">
-            <span className="font-pixel text-lg text-muted">
-              {toPlateName(identity.name)}
-            </span>
-            {plateDetail ? (
-              <span className="font-pixel text-sm text-ink uppercase">
-                {plateDetail}
-              </span>
-            ) : null}
-          </p>
-          <PitchRadar formation={identity.formation} />
-        </div>
       </div>
 
-      <div className="flex flex-col border-t-2 border-line-strong bg-bg lg:border-t-0 lg:border-l-2">
-        <div className="flex items-center justify-between border-b-2 border-line px-5 py-4">
-          <p className="pixel-label text-ink">Menu principal</p>
-          <p className="pixel-label text-[9px] text-score">
-            <span className="animate-blink">Aperte start</span>
-          </p>
-        </div>
-        <RetroMenu
-          items={menuItems}
-          ariaLabel="Menu principal do portfólio"
-          className="p-3 sm:p-4"
-        />
-        <div
-          aria-hidden
-          className="pitch-surface mt-auto flex h-12 items-center justify-between border-t-2 border-line-strong px-5"
+      {featured ? (
+        <NextLink
+          href={featured.href as Route}
+          className="hero-device mx-auto mt-12 block max-w-4xl rounded-[28px] border border-line-strong bg-linear-to-br from-surface-2 to-surface p-6 text-left shadow-pixel sm:mt-16 sm:p-10"
         >
-          <PixelSprite name="goal" scale={3} />
-          <PixelSprite name="ball" scale={2} />
-          <PixelSprite name="goal" scale={3} />
-        </div>
-      </div>
+          <span className="mb-4 inline-block rounded-md bg-accent px-2.5 py-1 text-xs font-bold text-bg">
+            NOVO · {featured.readingTime} MIN
+          </span>
+          <span className="block text-2xl leading-tight font-bold tracking-tight text-ink sm:text-4xl">
+            {featured.title}
+          </span>
+          <span className="mt-3 block max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+            {featured.description}
+          </span>
+          <span className="mt-5 flex items-center gap-4 text-sm text-muted">
+            {featured.tag ? <span>{featured.tag}</span> : null}
+            <span className="text-accent">Ler agora ›</span>
+          </span>
+        </NextLink>
+      ) : null}
+
+      {menuItems.length > 0 ? (
+        <nav
+          aria-label="Atalhos da página inicial"
+          className="mx-auto mt-10 max-w-4xl"
+        >
+          <ul className="flex flex-wrap items-center justify-center gap-2">
+            {menuItems.map((item) => (
+              <li key={item.href}>
+                <NextLink
+                  href={item.href as Route}
+                  className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
+                >
+                  {item.label}
+                </NextLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
     </section>
   )
 }

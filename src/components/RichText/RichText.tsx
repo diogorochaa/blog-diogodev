@@ -84,7 +84,7 @@ const createRichTextComponents = (
     heading5: ({ children }) => renderHeading('heading5', children),
     heading6: ({ children }) => renderHeading('heading6', children),
     paragraph: ({ children }) => (
-      <p className="rich-text mb-5 text-[1.0625rem] leading-8 text-ink/85 sm:text-lg sm:leading-8">
+      <p className="rich-text mb-5 text-[1.125rem] leading-8 text-ink/85 sm:text-xl sm:leading-9">
         {children}
       </p>
     ),
@@ -124,12 +124,12 @@ const createRichTextComponents = (
       />
     ),
     list: ({ children }) => (
-      <ul className="rich-text mb-5 ml-5 list-[square] text-[1.0625rem] leading-8 text-ink/85 marker:text-accent sm:ml-8 sm:text-lg">
+      <ul className="rich-text mb-5 ml-5 list-[square] text-[1.125rem] leading-8 text-ink/85 marker:text-accent sm:ml-8 sm:text-xl sm:leading-9">
         {children}
       </ul>
     ),
     oList: ({ children }) => (
-      <ol className="rich-text mb-5 ml-5 list-decimal text-[1.0625rem] leading-8 text-ink/85 marker:font-semibold marker:text-accent sm:ml-8 sm:text-lg">
+      <ol className="rich-text mb-5 ml-5 list-decimal text-[1.125rem] leading-8 text-ink/85 marker:font-semibold marker:text-accent sm:ml-8 sm:text-xl sm:leading-9">
         {children}
       </ol>
     ),

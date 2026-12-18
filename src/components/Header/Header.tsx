@@ -13,7 +13,12 @@ type HeaderShellProps = {
 
 export const HeaderShell = ({ searchIndex, navItems }: HeaderShellProps) => {
   return (
-    <header className="fixed z-40 flex h-16 w-full items-center border-b-2 border-line-strong bg-bg shadow-pixel sm:h-20">
+    <header className="fixed z-40 flex h-16 w-full items-center sm:h-20">
+      {/* Glass lives on its own layer: backdrop-filter on the header itself would trap the fixed mobile menu. */}
+      <span
+        aria-hidden
+        className="absolute inset-0 -z-10 border-b border-white/10 bg-neutral-900/70 backdrop-blur-xl backdrop-saturate-150"
+      />
       <a
         href="#main-content"
         className="pixel-label sr-only z-50 bg-accent px-4 py-3 text-bg focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
