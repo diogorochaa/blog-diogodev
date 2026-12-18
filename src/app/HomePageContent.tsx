@@ -1,3 +1,5 @@
+import type { Route } from 'next'
+import NextLink from 'next/link'
 import { type ReactNode, Suspense } from 'react'
 
 import { AcademicRecord } from '@/components/AcademicRecord'
@@ -48,6 +50,7 @@ export const HomePageContent = ({
   interests,
   latestPosts,
   totalPosts,
+  topics,
 }: HomePageContentProps) => {
   const studying = profile?.currentlyStudying ?? []
   const education = profile?.education ?? []
@@ -58,6 +61,49 @@ export const HomePageContent = ({
     : friendlyRepos.map(repoToMatchCard)
 
   const sections: Array<HomeSection | null> = [
+    latestPosts.length > 0
+      ? {
+          id: 'latest-articles',
+          label: 'Novidades do blog',
+          title: 'Últimos artigos',
+          action: { href: '/blog', label: 'Ver todos' },
+          content: (
+            <ul className="flex flex-col gap-3">
+              {latestPosts.map((post, index) => (
+                <li key={post.slug}>
+                  <ArticleCard post={post} stage={totalPosts - index} />
+                </li>
+              ))}
+            </ul>
+          ),
+        }
+      : null,
+    topics.length > 0
+      ? {
+          id: 'topics',
+          label: 'Trilhas',
+          title: 'Trilhas por tema',
+          description: 'Escolha um assunto e leia os artigos em sequência.',
+          action: { href: '/blog', label: 'Todos os temas' },
+          content: (
+            <ul className="flex flex-wrap gap-3" aria-label="Temas do blog">
+              {topics.map((topic) => (
+                <li key={topic.slug}>
+                  <NextLink
+                    href={`/blog/tag/${topic.slug}` as Route}
+                    className="pixel-frame-interactive inline-flex min-h-11 items-center gap-2 border-2 border-line bg-surface px-4 text-sm font-semibold text-ink"
+                  >
+                    {topic.name}
+                    <span className="pixel-label text-[9px] text-accent">
+                      {topic.count}
+                    </span>
+                  </NextLink>
+                </li>
+              ))}
+            </ul>
+          ),
+        }
+      : null,
     {
       id: 'player-card',
       label: 'Ficha técnica',
@@ -241,23 +287,6 @@ export const HomePageContent = ({
           ),
         }
       : null,
-    latestPosts.length > 0
-      ? {
-          id: 'latest-articles',
-          label: 'Novidades do blog',
-          title: 'Últimos artigos',
-          action: { href: '/blog', label: 'Ver todos' },
-          content: (
-            <ul className="flex flex-col gap-3">
-              {latestPosts.map((post, index) => (
-                <li key={post.slug}>
-                  <ArticleCard post={post} stage={totalPosts - index} />
-                </li>
-              ))}
-            </ul>
-          ),
-        }
-      : null,
   ]
 
   const visibleSections = sections.filter(
@@ -266,6 +295,13 @@ export const HomePageContent = ({
   const visibleIds = new Set(visibleSections.map((section) => section.id))
 
   const menuItems: RetroMenuItem[] = [
+    visibleIds.has('latest-articles')
+      ? {
+          label: 'Novidades',
+          hint: 'Últimos artigos',
+          href: '#latest-articles',
+        }
+      : null,
     { label: 'Começar', hint: 'Ficha do jogador', href: '#player-card' },
     { label: 'Jogador', hint: 'Perfil e tecnologias', href: '/about' },
     { label: 'Carreira', hint: 'Temporadas', href: '/career' },
