@@ -65,7 +65,7 @@ export const Post = ({
         <div className="flex flex-col gap-4 px-5 py-7 sm:px-8 sm:py-10">
           <h1
             id={titleId}
-            className="scroll-mt-28 font-display text-3xl leading-tight font-extrabold text-ink sm:text-4xl md:text-5xl"
+            className="scroll-mt-28 text-4xl leading-[1.05] font-bold tracking-tighter text-ink sm:text-5xl md:text-6xl"
           >
             {title}
           </h1>

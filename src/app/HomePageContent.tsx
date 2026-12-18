@@ -91,10 +91,10 @@ export const HomePageContent = ({
                 <li key={topic.slug}>
                   <NextLink
                     href={`/blog/tag/${topic.slug}` as Route}
-                    className="pixel-frame-interactive inline-flex min-h-11 items-center gap-2 border-2 border-line bg-surface px-4 text-sm font-semibold text-ink"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-surface px-5 text-base font-medium text-ink transition-[transform,border-color] duration-500 ease-(--ease-apple) hover:scale-[1.04] hover:border-accent"
                   >
                     {topic.name}
-                    <span className="pixel-label text-[9px] text-accent">
+                    <span className="text-sm font-semibold text-accent">
                       {topic.count}
                     </span>
                   </NextLink>
@@ -328,6 +328,17 @@ export const HomePageContent = ({
         title={homeContent.title}
         subtitle={homeContent.subtitle}
         menuItems={menuItems}
+        featured={
+          latestPosts[0]
+            ? {
+                title: latestPosts[0].frontmatter.title,
+                description: latestPosts[0].frontmatter.description,
+                href: `/blog/${latestPosts[0].slug}`,
+                readingTime: latestPosts[0].readingTime,
+                tag: latestPosts[0].frontmatter.tags[0],
+              }
+            : undefined
+        }
       />
 
       {visibleSections.map((section, index) => (
