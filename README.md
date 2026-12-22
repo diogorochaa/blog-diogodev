@@ -5,6 +5,13 @@ via Prismic. A interface usa uma linguagem visual inspirada em jogos de futebol
 8/16-bit (modo carreira, ficha do jogador, partidas, stages), com arte original
 e sem assets de jogos comerciais.
 
+Documentacao complementar:
+
+- [`AGENTS.md`](AGENTS.md): regras para agentes
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): camadas e decisoes
+- [`docs/DEMANDS.md`](docs/DEMANDS.md): como abrir uma demanda
+- [`docs/README.md`](docs/README.md): indice da documentacao
+
 ## Rotas
 
 | Rota              | Conteudo                                                                                                            |
@@ -286,7 +293,7 @@ npm run slicemachine
 
 ## Qualidade de codigo
 
-O projeto usa [Biome](https://biomejs.dev/) para lint e formatacao.
+O projeto usa [Oxlint](https://oxc.rs/docs/guide/usage/linter) e [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) para lint e formatacao.
 
 ```bash
 npm run typecheck
@@ -295,9 +302,13 @@ npm run format
 npm run test:run
 ```
 
+Os testes unitarios, E2E e as configs de Vitest, Playwright e Stryker ficam em [`test`](test). O guia completo esta em [`test/TESTING.md`](test/TESTING.md).
+
 - `npm run typecheck` executa `next typegen` antes do TypeScript para manter os tipos do App Router atualizados no Next 16.
-- `npm run lint` e `npm run check` executam `biome check` (lint + formatacao).
-- `npm run lint:fix` aplica correcoes automaticas do Biome.
+- `npm run lint` executa o Oxlint.
+- `npm run format` aplica o Oxfmt e `npm run format:check` so verifica a formatacao.
+- `npm run lint:fix` aplica correcoes automaticas do Oxlint.
+- `npm run check` executa typecheck, lint e format check.
 - Em CI/Vercel, `npm run build` valida acesso ao Prismic e exige os documentos singleton `home` e `about` publicados.
 
 Para validar tudo de uma vez:
@@ -346,6 +357,10 @@ npm run test:all
 
 ## Arquitetura
 
+A referencia completa esta em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Agentes devem seguir [`AGENTS.md`](AGENTS.md). Pedidos de mudanca viram demandas
+em [`docs/demands`](docs/demands), pelo fluxo de [`docs/DEMANDS.md`](docs/DEMANDS.md).
+
 - Rotas em `src/app` com split `page.tsx` / `*.data.ts` / `*Content.tsx`
 - Servicos em `src/services` (`PostService`, `GithubService`, `ContentService`, `PortfolioService`)
 - `ContentService` centraliza `home`, `about`, `page`, links de header e links de footer vindos do Prismic
@@ -358,6 +373,17 @@ npm run test:all
 - Slice Zone renderizada por `src/components/SliceRenderer`
 - SEO compartilhado em `src/lib/seo` (metadata, Open Graph retro, icones);
   JSON-LD de Person, ProfilePage, CreativeWork, BlogPosting e BreadcrumbList
+
+## Agentes
+
+Cursor e Claude leem a mesma arquitetura:
+
+- Cursor: `.cursor/rules/` e `.cursor/skills/create-demand/`
+- Claude: `CLAUDE.md`, `.claude/rules/` e `.claude/skills/create-demand/`
+
+Para abrir uma demanda, peca para criar a demanda. O agente grava
+`docs/demands/YYYY-MM-DD-slug.md` sem implementar, a menos que a implementacao
+tambem tenha sido pedida.
 
 ## Design system retro
 

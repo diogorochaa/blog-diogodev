@@ -1,4 +1,4 @@
-@import "./tailwind-theme.css";
+@import './tailwind-theme.css';
 
 :root {
   --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
@@ -122,7 +122,7 @@ pre::-webkit-scrollbar {
   }
 
   .scanlines::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -188,7 +188,7 @@ pre::-webkit-scrollbar {
     transition-delay: var(--reveal-delay, 0ms);
   }
 
-  .reveal[data-state="hidden"] {
+  .reveal[data-state='hidden'] {
     opacity: 0;
     transform: translateY(48px) scale(0.97);
     filter: blur(8px);
@@ -232,7 +232,7 @@ pre::-webkit-scrollbar {
       transition: none !important;
     }
 
-    .reveal[data-state="hidden"] {
+    .reveal[data-state='hidden'] {
       opacity: 1;
       transform: none;
       filter: none;

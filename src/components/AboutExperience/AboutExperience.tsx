@@ -117,14 +117,17 @@ export const AboutExperience = ({
       backend: experience.filter((e) => e.category === 'backend'),
     }
     return (Object.entries(groups) as [Category, ExperienceItem[]][]).map(
-      ([cat, items]) => ({
+      ([cat, categoryItems]) => ({
         name: cat === 'frontend' ? 'Frontend' : 'Backend',
-        total: items.reduce((s, e) => s + e.years, 0),
+        total: categoryItems.reduce((s, e) => s + e.years, 0),
         media:
-          items.length > 0
-            ? Math.round(items.reduce((s, e) => s + e.years, 0) / items.length)
+          categoryItems.length > 0
+            ? Math.round(
+                categoryItems.reduce((s, e) => s + e.years, 0) /
+                  categoryItems.length,
+              )
             : 0,
-        tecnologias: items.length,
+        tecnologias: categoryItems.length,
         color: CATEGORY_COLORS[cat],
       }),
     )

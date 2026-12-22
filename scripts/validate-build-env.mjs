@@ -56,19 +56,19 @@ const fetchPrismic = async (url) => {
 const validateSingletonDocument = async ({
   type,
   ref,
-  repositoryName,
-  accessToken,
+  repositoryName: repoName,
+  accessToken: token,
 }) => {
   const url = new URL(
     '/api/v2/documents/search',
-    `https://${repositoryName}.cdn.prismic.io`,
+    `https://${repoName}.cdn.prismic.io`,
   )
   url.searchParams.set('ref', ref)
   url.searchParams.set('q', `[[at(document.type, "${type}")]]`)
   url.searchParams.set('pageSize', '1')
 
-  if (accessToken) {
-    url.searchParams.set('access_token', accessToken)
+  if (token) {
+    url.searchParams.set('access_token', token)
   }
 
   const response = await fetchPrismic(url)

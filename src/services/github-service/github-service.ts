@@ -166,7 +166,7 @@ export const buildGithubStats = (
       name,
       repos: count,
     }))
-      .sort(
+      .toSorted(
         (first, second) =>
           second.repos - first.repos || first.name.localeCompare(second.name),
       )

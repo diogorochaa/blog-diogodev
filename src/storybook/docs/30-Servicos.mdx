@@ -25,6 +25,22 @@ Metodos publicos:
 
 Usado pela pagina `/about` para exibir estatisticas e repositorios em destaque.
 
+## PortfolioService
+
+Arquivo: `src/services/portfolio-service/portfolio-service.ts`
+
+Busca os tipos opcionais `profile`, `project`, `career` e `interest`. Sem o documento, retorna `null` ou lista vazia e o build continua.
+
+Metodos publicos:
+
+- `getProfile()`
+- `getProjects()`
+- `getFeaturedProjects()`
+- `getProjectByUID(uid)`
+- `getProjectUIDs()`
+- `getCareer()`
+- `getInterests()`
+
 ## ContentService
 
 Arquivo: `src/services/content-service/content-service.ts`
@@ -55,6 +71,7 @@ Responsabilidades:
 - GithubService valida shape da resposta e usa fallback seguro
 - ContentService falha se `home`/`about` nao existirem, pois o Prismic e a fonte de verdade dessas paginas
 - Listas de paginas editoriais retornam vazio quando nao ha configuracao Prismic
+- PortfolioService trata `profile`, `project`, `career` e `interest` como opcionais
 
 ## Transformacoes no PostService
 

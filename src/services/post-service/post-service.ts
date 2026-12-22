@@ -247,7 +247,7 @@ export const PostService = {
       }
     }
 
-    return Array.from(counts.values()).sort(
+    return Array.from(counts.values()).toSorted(
       (first, second) =>
         second.count - first.count ||
         first.name.localeCompare(second.name, 'pt-BR'),

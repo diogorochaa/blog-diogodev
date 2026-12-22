@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "import",
+    "jsx-a11y",
+    "nextjs",
+    "vitest"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "rules": {
+    "no-unused-vars": "error",
+    "typescript/no-explicit-any": "error",
+    "prefer-const": "error",
+    "react/react-in-jsx-scope": "off",
+    "react/set-state-in-effect": "off",
+    "vitest/require-mock-type-parameters": "off",
+    "import/no-unassigned-import": "off",
+    "jsx-a11y/prefer-tag-over-role": "off"
+  },
+  "ignorePatterns": [
+    ".next/**",
+    ".cache/**",
+    "storybook-static/**",
+    "**/coverage/**",
+    "**/test-results/**",
+    "**/mutation-report/**",
+    "**/.stryker-tmp/**",
+    "**/e2e-results/**",
+    "**/allure-results/**",
+    "**/allure-report/**",
+    "**/playwright-report/**"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.stories.ts", "**/*.stories.tsx"],
+      "rules": {
+        "typescript/no-explicit-any": "off"
+      }
+    },
+    {
+      "files": ["src/app/error.tsx"],
+      "rules": {
+        "no-shadow": "off"
+      }
+    },
+    {
+      "files": ["src/components/JsonLd/JsonLd.tsx"],
+      "rules": {
+        "react/no-danger": "off"
+      }
+    }
+  ]
+}

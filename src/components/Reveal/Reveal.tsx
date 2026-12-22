@@ -62,7 +62,8 @@ export const Reveal = ({
 
   return (
     <Tag
-      // biome-ignore lint/suspicious/noExplicitAny: polymorphic ref for a fixed set of tags
+      // Polymorphic ref for a fixed set of tags.
+      // oxlint-disable-next-line typescript/no-explicit-any
       ref={ref as any}
       className={['reveal', className].filter(Boolean).join(' ')}
       style={{ '--reveal-delay': `${delay}ms` } as CSSProperties}

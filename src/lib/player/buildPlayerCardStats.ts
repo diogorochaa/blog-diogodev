@@ -41,7 +41,7 @@ export const buildPlayerCardStats = (
 
   const skills = experiences
     .map((item) => ({ ...item, years: getYearsSince(item.startYear) }))
-    .sort((first, second) => second.years - first.years)
+    .toSorted((first, second) => second.years - first.years)
     .slice(0, MAX_SKILLS)
   const maxYears = Math.max(1, ...skills.map((skill) => skill.years))
 

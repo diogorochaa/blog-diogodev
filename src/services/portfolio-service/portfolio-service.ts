@@ -62,12 +62,11 @@ const getAllByType = cache((type: OptionalDocumentType) =>
   withOptionalContent(() => createClient().getAllByType(type), []),
 )
 
-const getProfile = cache(
-  (): Promise<ProfileContent | null> =>
-    withOptionalContent(async () => {
-      const document = await createClient().getSingle('profile')
-      return mapProfileContent(document.data as PrismicProfileData)
-    }, null),
+const getProfile = cache((): Promise<ProfileContent | null> =>
+  withOptionalContent(async () => {
+    const document = await createClient().getSingle('profile')
+    return mapProfileContent(document.data as PrismicProfileData)
+  }, null),
 )
 
 const getProjects = cache(async (): Promise<Project[]> => {

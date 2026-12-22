@@ -8,6 +8,20 @@
 # testing
 /coverage
 /test-results
+/mutation-report
+/.stryker-tmp
+/e2e-results
+/allure-results
+/allure-report
+/playwright-report
+/test/coverage
+/test/test-results
+/test/mutation-report
+/test/.stryker-tmp
+/test/e2e-results
+/test/allure-results
+/test/allure-report
+/test/playwright-report
 
 # next.js
 /.next/
@@ -24,7 +38,6 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.biome
 
 # local env files (nunca commitar segredos)
 .env

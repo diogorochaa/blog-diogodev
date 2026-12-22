@@ -47,7 +47,8 @@ export const RichImage = ({
 
   // Plain <img> on purpose: next/image would optimise away GIF animation.
   const image = (
-    // biome-ignore lint/performance/noImgElement: keeps animated GIFs animated
+    // Keep animated GIFs animated.
+    // oxlint-disable-next-line next/no-img-element
     <img
       src={src}
       alt={alt ?? ''}

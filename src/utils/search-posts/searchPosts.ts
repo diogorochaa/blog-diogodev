@@ -176,7 +176,7 @@ export const searchPosts = (
       : rankItems(items, normalizedQuery, tokens, false)
 
   return matches
-    .sort(sortRanked)
+    .toSorted(sortRanked)
     .slice(0, limit)
     .map(({ item }) => item)
 }

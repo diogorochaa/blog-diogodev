@@ -17,6 +17,8 @@ export default async function SliceSimulatorPage({
 
   const { state } = await searchParams
   const slices = getSlices(state) as PrismicSlice[]
+  // SliceRenderer is an async Server Component invoked as a function here.
+  // oxlint-disable-next-line react/capitalized-calls
   const renderedSlices = await SliceRenderer({ slices })
 
   return (

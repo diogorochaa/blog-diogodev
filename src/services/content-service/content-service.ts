@@ -151,7 +151,7 @@ export const selectNavigationPages = (
 ) => {
   return pages
     .filter((page) => page.uid && isVisible(page))
-    .sort((firstPage, secondPage) => {
+    .toSorted((firstPage, secondPage) => {
       const firstOrder = getOrder(firstPage)
       const secondOrder = getOrder(secondPage)
 
@@ -172,6 +172,7 @@ const getHomeDocument = cache(async () => {
     if (error instanceof prismic.NotFoundError) {
       throw new Error(
         'Required Prismic singleton "home" was not found. Publish the Home document before building.',
+        { cause: error },
       )
     }
 
@@ -188,6 +189,7 @@ const getAboutDocument = cache(async () => {
     if (error instanceof prismic.NotFoundError) {
       throw new Error(
         'Required Prismic singleton "about" was not found. Publish the About document before building.',
+        { cause: error },
       )
     }
 

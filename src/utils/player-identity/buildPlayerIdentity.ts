@@ -1,7 +1,11 @@
 import type { GithubProfile, ProfileContent } from '@/models'
 
 export type SocialLinkKind =
-  'github' | 'linkedin' | 'instagram' | 'twitter' | 'email'
+  | 'github'
+  | 'linkedin'
+  | 'instagram'
+  | 'twitter'
+  | 'email'
 
 export type SocialLink = {
   kind: SocialLinkKind
@@ -59,10 +63,10 @@ export const buildPlayerIdentity = ({
   const profileLinks = profile?.links
   const hasProfileLinks = Boolean(
     profileLinks &&
-      (profileLinks.linkedin ||
-        profileLinks.instagram ||
-        profileLinks.twitter ||
-        profileLinks.email),
+    (profileLinks.linkedin ||
+      profileLinks.instagram ||
+      profileLinks.twitter ||
+      profileLinks.email),
   )
 
   const hrefs: FallbackLinks = hasProfileLinks

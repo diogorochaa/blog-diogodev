@@ -6,25 +6,25 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 ## Componentes principais (publicos via barrel)
 
-| Componente       | Caminho                                                | Papel principal                                |
-| ---------------- | ------------------------------------------------------ | ---------------------------------------------- |
-| AboutExperience  | `src/components/AboutExperience/AboutExperience.tsx`   | Exibe timeline de experiencia na pagina About  |
-| BackToTop        | `src/components/BackToTop/BackToTop.tsx`               | Acao de retorno ao topo da pagina              |
-| Footer           | `src/components/Footer/Footer.tsx`                     | Rodape global com links e navegacao secundaria |
-| GitHubProjectCard | `src/components/GitHubProjectCard/GitHubProjectCard.tsx` | Card reutilizavel para repositorios GitHub |
-| Grid             | `src/components/Grid/Grid.tsx`                         | Layout em grid reutilizavel                    |
-| Header           | `src/components/Header/Header.tsx`                     | Cabecalho principal da aplicacao               |
-| HeaderSearch     | `src/components/HeaderSearch/header-search.tsx`        | Busca de posts com sugestoes no header         |
-| Icons            | `src/components/Icons/Icons.tsx`                       | Colecao de icones reutilizaveis                |
-| Layout           | `src/components/Layout/Layout.tsx`                     | Estrutura base de pagina                       |
-| Logo             | `src/components/Logo/Logo.tsx`                         | Marca/logotipo do site                         |
-| MainNav          | `src/components/MainNav/MainNav.tsx`                   | Navegacao principal                            |
-| RichText         | `src/components/RichText/RichText.tsx`                 | Renderizacao de conteudo rich text do Prismic  |
-| Pagination       | `src/components/Pagination/Pagination.tsx`             | Navegacao entre paginas                        |
-| Post             | `src/components/Post/Post.tsx`                         | Layout de leitura de post individual           |
-| PostCard         | `src/components/PostCard/PostCard.tsx`                 | Card de preview de post                        |
-| PostsList        | `src/components/PostsList/PostsList.tsx`               | Lista de posts com composicao de cards         |
-| SliceRenderer    | `src/components/SliceRenderer/SliceRenderer.tsx`       | Renderizacao server-aware de slices Prismic    |
+| Componente        | Caminho                                                  | Papel principal                                |
+| ----------------- | -------------------------------------------------------- | ---------------------------------------------- |
+| AboutExperience   | `src/components/AboutExperience/AboutExperience.tsx`     | Exibe timeline de experiencia na pagina About  |
+| BackToTop         | `src/components/BackToTop/BackToTop.tsx`                 | Acao de retorno ao topo da pagina              |
+| Footer            | `src/components/Footer/Footer.tsx`                       | Rodape global com links e navegacao secundaria |
+| GitHubProjectCard | `src/components/GitHubProjectCard/GitHubProjectCard.tsx` | Card reutilizavel para repositorios GitHub     |
+| Grid              | `src/components/Grid/Grid.tsx`                           | Layout em grid reutilizavel                    |
+| Header            | `src/components/Header/Header.tsx`                       | Cabecalho principal da aplicacao               |
+| HeaderSearch      | `src/components/HeaderSearch/header-search.tsx`          | Busca de posts com sugestoes no header         |
+| Icons             | `src/components/Icons/Icons.tsx`                         | Colecao de icones reutilizaveis                |
+| Layout            | `src/components/Layout/Layout.tsx`                       | Estrutura base de pagina                       |
+| Logo              | `src/components/Logo/Logo.tsx`                           | Marca/logotipo do site                         |
+| MainNav           | `src/components/MainNav/MainNav.tsx`                     | Navegacao principal                            |
+| RichText          | `src/components/RichText/RichText.tsx`                   | Renderizacao de conteudo rich text do Prismic  |
+| Pagination        | `src/components/Pagination/Pagination.tsx`               | Navegacao entre paginas                        |
+| Post              | `src/components/Post/Post.tsx`                           | Layout de leitura de post individual           |
+| PostCard          | `src/components/PostCard/PostCard.tsx`                   | Card de preview de post                        |
+| PostsList         | `src/components/PostsList/PostsList.tsx`                 | Lista de posts com composicao de cards         |
+| SliceRenderer     | `src/components/SliceRenderer/SliceRenderer.tsx`         | Renderizacao server-aware de slices Prismic    |
 
 ## Subcomponentes internos
 
@@ -46,3 +46,5 @@ import { Meta } from '@storybook/addon-docs/blocks'
 2. Criar `Componente.types.ts`
 3. Exportar no `index.ts` da pasta
 4. Documentar neste catalogo e, quando aplicavel, adicionar `*.stories.tsx`
+5. Criar o teste em `test/unit/components/<Componente>/` quando houver comportamento
+6. Se a mudanca nasceu de um pedido de trabalho, registrar a demanda em `docs/demands/`

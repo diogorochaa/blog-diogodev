@@ -1,0 +1,161 @@
+# Testing Guide
+
+Architecture and agent rules live in [`../AGENTS.md`](../AGENTS.md) and [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md). A behavior change should be described in a demand under [`../docs/demands`](../docs/demands) when the work started as a feature, bug, or ticket.
+
+## Commands
+
+| Command                       | Description                            |
+| ----------------------------- | -------------------------------------- |
+| `npm test`                    | Run unit tests in watch mode           |
+| `npm run test:run`            | Run unit tests once                    |
+| `npm run test:ci`             | Run unit tests with coverage (CI mode) |
+| `npm run test:coverage`       | Run unit tests with coverage           |
+| `npm run test:mutation`       | Run Stryker mutation tests             |
+| `npm run test:e2e`            | Run Playwright E2E tests               |
+| `npm run test:e2e:ui`         | Open Playwright UI mode                |
+| `npm run test:e2e:headed`     | Run E2E tests in headed browser        |
+| `npm run quality-gate`        | Evaluate quality gate thresholds       |
+| `npm run quality-gate:strict` | Quality gate (missing reports = fail)  |
+
+## Unit Tests (Vitest)
+
+Unit tests live in `test/unit/**/*.spec.ts` and `test/unit/**/*.spec.tsx`.
+
+```bash
+npm test                    # watch mode
+npm run test:run            # single run
+npm run test:coverage       # with coverage report
+```
+
+Coverage reports are generated in `test/coverage/`:
+
+- `test/coverage/index.html` — interactive HTML report
+- `test/coverage/coverage-summary.json` — machine-readable summary
+
+### Adding a test
+
+Create a `.spec.ts` or `.spec.tsx` file under `test/unit`, mirroring the source path:
+
+```
+src/utils/my-util/myUtil.ts
+test/unit/utils/my-util/myUtil.spec.ts
+```
+
+Import the module under test with the `@/` alias, for example `@/utils/my-util/myUtil`.
+
+## E2E Tests (Playwright)
+
+E2E tests live in `test/e2e/`.
+
+```bash
+npm run test:e2e            # headless
+npm run test:e2e:headed     # with visible browser
+npm run test:e2e:ui         # Playwright UI mode
+```
+
+The dev server starts automatically in local mode. In CI, a production build is used.
+
+### On failure
+
+- **Screenshots** are saved in `test/e2e-results/artifacts/`
+- **Videos** are recorded on first retry
+- **Traces** are captured on first retry — open with `npx playwright show-trace <trace.zip>`
+
+### Reports
+
+- `test/e2e-results/html-report/` — Playwright HTML report
+- `test/e2e-results/results.json` — machine-readable results
+- `test/playwright-report/` — local HTML report outside CI
+
+## Mutation Testing (Stryker)
+
+Mutation testing verifies that your tests actually detect code changes. A high mutation score means tests are effective, not just executing lines.
+
+```bash
+npm run test:mutation       # full run
+```
+
+### How to interpret
+
+- **Killed** — test caught the mutation (good)
+- **Survived** — no test caught it (needs better tests)
+- **Timeout** — mutation caused infinite loop (usually ok)
+- **No coverage** — no test covers this code
+
+Reports:
+
+- `test/mutation-report/index.html` — interactive HTML report
+- `test/mutation-report/mutation-report.json` — machine-readable
+
+### Configuration
+
+Edit `test/stryker.config.mjs` to adjust:
+
+- `mutate` — files to mutate
+- `thresholds` — score thresholds
+- `timeoutMS` — timeout per mutant
+
+## Quality Gate
+
+The quality gate (`scripts/quality-gate.mjs`) evaluates all reports against thresholds:
+
+| Indicator          | Current threshold |
+| ------------------ | ----------------- |
+| Unit tests         | 100% pass         |
+| Line coverage      | 90%               |
+| Branch coverage    | 90%               |
+| Function coverage  | 90%               |
+| Statement coverage | 90%               |
+| Mutation score     | 60%               |
+| E2E tests          | 100% pass         |
+
+Coverage is measured on `src`, without hiding pages or components. The unit suite fails if lines, branches, functions, or statements fall below 90%.
+
+```bash
+npm run quality-gate         # warn on missing reports
+npm run quality-gate:strict  # fail on missing reports
+```
+
+## CI Pipeline
+
+The CI runs on every PR and push to main:
+
+```
+lint ──┐
+       ├─► test ─┬─► mutation ──┐
+types ─┘         │              ├─► quality-gate ─► report
+                 ├─► e2e ───────┘
+                 └─► build ──────────────────────► deploy
+```
+
+### Artifacts (14-day retention)
+
+Download from the GitHub Actions run page:
+
+| Artifact              | Contents                                            |
+| --------------------- | --------------------------------------------------- |
+| `test-results`        | JUnit XML + JSON results                            |
+| `coverage-report`     | HTML coverage report + JSON summary                 |
+| `mutation-report`     | Stryker HTML + JSON                                 |
+| `e2e-results`         | Playwright HTML report, screenshots, videos, traces |
+| `allure-results-unit` | Allure test data                                    |
+
+### Quality Report
+
+The CI writes a consolidated Markdown summary to the GitHub Actions run, with:
+
+1. Static analysis status (lint, typecheck, audit)
+2. Unit test results (passed, failed, total)
+3. Code coverage (lines, branches, functions, statements vs thresholds)
+4. E2E test results
+5. Mutation testing score
+6. Build and quality gate status
+7. Links to downloadable artifacts
+
+## Thresholds Configuration
+
+To adjust thresholds, edit:
+
+- `scripts/quality-gate.mjs` — the `THRESHOLDS` object
+- `test/stryker.config.mjs` — mutation testing thresholds
+- `test/vitest.config.ts` — coverage reporter config

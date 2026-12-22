@@ -193,7 +193,7 @@ const compareOptionalOrder = (
 }
 
 export const sortProjects = (projects: Project[]) =>
-  [...projects].sort(
+  [...projects].toSorted(
     (first, second) =>
       compareOptionalOrder(first.order, second.order) ||
       first.title.localeCompare(second.title, 'pt-BR'),
@@ -201,14 +201,14 @@ export const sortProjects = (projects: Project[]) =>
 
 /** Chronological: the first season comes first, the current season last. */
 export const sortCareer = (entries: CareerEntry[]) =>
-  [...entries].sort(
+  [...entries].toSorted(
     (first, second) =>
       compareOptionalOrder(first.order, second.order) ||
       first.startDate.localeCompare(second.startDate),
   )
 
 export const sortInterests = (interests: Interest[]) =>
-  [...interests].sort(
+  [...interests].toSorted(
     (first, second) =>
       compareOptionalOrder(first.order, second.order) ||
       INTEREST_CATEGORIES.indexOf(first.category) -
