@@ -16,7 +16,7 @@ const STRICT = process.argv.includes('--strict')
 const THRESHOLDS = {
   unit: { testsPass: true },
   coverage: { lines: 90, branches: 90, functions: 90, statements: 90 },
-  mutation: { score: 60 },
+  mutation: { score: 80 },
   e2e: { testsPass: true },
 }
 

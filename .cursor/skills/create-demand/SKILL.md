@@ -25,7 +25,7 @@ Turn a request into one demand file that respects `AGENTS.md` and `docs/ARCHITEC
 - `home` and `about` stay required. Portfolio types stay optional with empty states.
 - Tests live in `test/unit` mirroring `src/`, or in `test/e2e` when the change is a user flow.
 - New public UI needs pt-BR copy, design-system tokens, and a story when the component is public.
-- Lint/format stay on Oxc. Quality gate stays at 90% coverage and 60% mutation.
+- Lint/format stay on Oxc. Quality gate stays at 90% coverage and 80% mutation.
 
 ## Quality bar
 

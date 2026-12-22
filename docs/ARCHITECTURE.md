@@ -157,7 +157,7 @@ Pipeline: lint e typecheck em paralelo; em seguida unitários, mutação, E2E e 
 
 Comandos: `npm run check`, `npm run test:run`, `npm run test:coverage`, `npm run test:e2e`, `npm run build`.
 
-Cobertura mede `src` e exige 90%. Mutação exige 60% e cobre só as regras de negócio listadas em `test/stryker.config.mjs`.
+Cobertura mede `src` e exige 90%. Mutação exige 80% e cobre só as regras de negócio listadas em `test/stryker.config.mjs`.
 
 ## Decisões que demandas não devem reabrir sem motivo
 

@@ -76,7 +76,7 @@ Rotas com conteúdo usam `export const revalidate = 60`. Conteúdo Prismic em pr
 - Unitários: `test/unit/**` espelhando `src/`. Import com `@/`.
 - E2E: `test/e2e/`. Relatórios, temps e o incremental do Stryker ficam em `test/`, não na raiz.
 - Cobertura mínima: 90% em lines, branches, functions e statements.
-- Mutation mínima: 60%. E2E e unitários: 100% de passagem.
+- Mutation mínima: 80%. E2E e unitários: 100% de passagem.
 - Lint: Oxlint. Format: Oxfmt. Não reintroduzir Biome.
 
 ```bash

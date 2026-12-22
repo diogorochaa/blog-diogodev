@@ -115,7 +115,7 @@ The quality gate (`scripts/quality-gate.mjs`) evaluates all reports against thre
 | Branch coverage    | 90%               |
 | Function coverage  | 90%               |
 | Statement coverage | 90%               |
-| Mutation score     | 60%               |
+| Mutation score     | 80%               |
 | E2E tests          | 100% pass         |
 
 Coverage is measured on `src`, without hiding pages or components. The unit suite fails if lines, branches, functions, or statements fall below 90%.
