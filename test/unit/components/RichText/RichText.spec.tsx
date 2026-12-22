@@ -1,6 +1,6 @@
 import type { RichTextField } from '@prismicio/client'
 import { cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RichText } from '@/components/RichText/RichText'
 
@@ -171,5 +171,55 @@ describe('RichText', () => {
     expect(document.querySelector('iframe')).toBeNull()
     expect(document.querySelector('script')).toBeNull()
     expect(screen.queryByText('Embed ruim')).not.toBeInTheDocument()
+  })
+
+  it('renders note labels as block callouts outside paragraphs', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    render(
+      <RichText
+        field={
+          [
+            {
+              type: 'paragraph',
+              text: 'cuidado com isso',
+              spans: [
+                {
+                  type: 'label',
+                  start: 0,
+                  end: 16,
+                  data: { label: 'note' },
+                },
+              ],
+            },
+            {
+              type: 'paragraph',
+              text: 'Antes nota depois',
+              spans: [
+                {
+                  type: 'label',
+                  start: 6,
+                  end: 10,
+                  data: { label: 'note' },
+                },
+              ],
+            },
+          ] as unknown as RichTextField
+        }
+      />,
+    )
+
+    expect(screen.getAllByText('Nota').length).toBeGreaterThan(0)
+    expect(screen.getByText('cuidado com isso')).toBeInTheDocument()
+    expect(screen.getByText(/Antes/)).toBeInTheDocument()
+    expect(screen.getByText(/depois/)).toBeInTheDocument()
+    expect(document.querySelector('p div, p p')).toBeNull()
+    expect(
+      consoleError.mock.calls.some((args) =>
+        String(args[0]).includes('cannot'),
+      ),
+    ).toBe(false)
+
+    consoleError.mockRestore()
   })
 })

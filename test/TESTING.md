@@ -77,9 +77,9 @@ npm run test:mutation       # incremental when test/stryker-incremental.json exi
 npm run test:mutation:full  # ignore the incremental cache and rerun every mutant
 ```
 
-Stryker mutates utils, Prismic helpers, content-service, portfolio mappers and `buildPlayerCardStats`. The Vitest config used by Stryker loads only the unit tests that cover those files, so UI coverage specs stay out of the mutation dry run. Static mutants are ignored because they force a full environment reload and dominate runtime; they stay visible in the report as ignored and do not count toward the score.
+Stryker mutates only the business-rule files: Prismic helpers, content-service, portfolio mappers, player identity, player card stats, blog archive, search, slugify, pagination and safe hrefs. Presentation helpers such as date, years, TOC and page nav stay in the unit suite and in the 90% coverage gate, but they are outside mutation. The Vitest config used by Stryker loads only the unit tests that cover those files, so UI coverage specs stay out of the mutation dry run. Static mutants are ignored because they force a full environment reload and dominate runtime; they stay visible in the report as ignored and do not count toward the score.
 
-The first run writes `test/stryker-incremental.json`. Later runs reuse killed mutants whose source and tests did not change. CI restores that file from cache. Dependency or Stryker config changes invalidate the cache and force a full mutation pass.
+The first run writes `test/stryker-incremental.json`. Later runs reuse killed mutants whose source and tests did not change. CI restores that file from cache. Dependency or Stryker config changes invalidate the cache and force a full mutation pass. After shrinking `mutate`, delete `test/stryker-incremental.json` once so files outside the new scope leave the report.
 
 ### How to interpret
 

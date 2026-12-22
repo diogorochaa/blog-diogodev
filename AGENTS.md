@@ -13,8 +13,9 @@ Portfolio e blog **Diogo FC: Career Mode**: Next.js 16 App Router, React 19, Typ
 3. Implemente só o que a demanda delimita. Preserve o split de camadas abaixo.
 4. Teste o que mudar. Espelhe o caminho de `src/` em `test/unit/`.
 5. Rode `npm run check`. Se a mudança tocar comportamento, rode também `npm run test:run`.
-6. Não faça commit nem push sem pedido explícito.
-7. Não leia, imprima nem commite `.env`, tokens ou secrets. Use `.env.example` como contrato.
+6. Pedido de limpeza, código sujo, lint ou arquivos mortos: use a skill `repo-hygiene`.
+7. Não faça commit nem push sem pedido explícito.
+8. Não leia, imprima nem commite `.env`, tokens ou secrets. Use `.env.example` como contrato.
 
 ## Camadas
 
@@ -65,7 +66,7 @@ Rotas com conteúdo usam `export const revalidate = 60`. Conteúdo Prismic em pr
 ## UI
 
 - Tokens em `styles/tailwind-theme.css`. Não espalhar hex solto.
-- Componentes base do design system: `PixelButton`, `RetroBadge`, `GameSection`, `PixelSprite`, `PlayerCard`, `ScoreBoard`, `MatchCard`, `CareerTimeline`, `TrophyCard`, `StageNav`, `Breadcrumbs`, `GameOver`, `PitchRadar`.
+- Componentes base do design system: `PixelButton`, `RetroBadge`, `GameSection`, `PixelSprite`, `PlayerCard`, `ScoreBoard`, `MatchCard`, `CareerTimeline`, `TrophyCard`, `StageNav`, `Breadcrumbs`, `GameOver`.
 - Novo componente: `Name.tsx`, `Name.types.ts`, `index.ts`, e `Name.stories.tsx` quando for UI pública.
 - Animações usam `steps()` e respeitam `prefers-reduced-motion`.
 - `font-pixel` (Jersey 10) só em labels, menus e placares.
@@ -98,3 +99,4 @@ Grave cada demanda em `docs/demands/YYYY-MM-DD-slug.md` usando o template. A dem
 - `docs/DEMANDS.md` — ciclo de demanda
 - `test/TESTING.md` — testes e quality gate
 - `src/storybook/docs/` — catálogo visual do Storybook
+

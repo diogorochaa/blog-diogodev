@@ -40,7 +40,7 @@ export const Note = ({ children, type = 'note' }: NoteProps) => {
     >
       <div className={`mb-2 flex items-center gap-2 ${color.text}`}>
         {icon}
-        <p className="text-xl font-semibold">{title}</p>
+        <span className="text-xl font-semibold">{title}</span>
       </div>
 
       {children}

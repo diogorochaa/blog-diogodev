@@ -7,14 +7,8 @@ import type { PostsListProps } from './PostsList.types'
 
 const CAROUSEL_SIZE = 4
 
-export const PostsList = ({
-  posts,
-  layout,
-  showMain = false,
-}: PostsListProps) => {
-  const resolvedLayout = layout ?? (showMain ? 'home' : 'grid')
-
-  if (resolvedLayout === 'home') {
+export const PostsList = ({ posts, layout = 'grid' }: PostsListProps) => {
+  if (layout === 'home') {
     const carouselPosts = posts.slice(0, CAROUSEL_SIZE)
     const gridPosts = posts.slice(CAROUSEL_SIZE)
 

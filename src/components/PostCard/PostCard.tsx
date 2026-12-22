@@ -9,15 +9,10 @@ import type { PostCardProps } from './PostCard.types'
 
 export type { PostCardProps } from './PostCard.types'
 
-export const PostCard = ({
-  post,
-  variant = 'grid',
-  isMain = false,
-}: PostCardProps) => {
-  const resolvedVariant = isMain ? 'carousel' : variant
+export const PostCard = ({ post, variant = 'grid' }: PostCardProps) => {
   const { frontmatter, readingTime, slug } = post
   const { title, description, date, tags } = frontmatter
-  const isCarousel = resolvedVariant === 'carousel'
+  const isCarousel = variant === 'carousel'
 
   return (
     <NextLink

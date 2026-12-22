@@ -402,9 +402,8 @@ tambem tenha sido pedida.
   (contorno de 1px + sombra), `.on-pitch-soft` (descricoes) ou `.hud-title`
   (titulos gigantes); conteudo de leitura fica em paineis `.pixel-frame` ou
   `.hud-glass` (caixa translucida, como o radar do jogo).
-- Hero da home como tela de inicio de partida: placar com escudo, relogio,
-  placa de nome do jogador (`toPlateName`) e `PitchRadar`, que desenha a
-  formacao a partir do campo `formation` do Prismic (ex.: `4-3-3`).
+- Hero da home como tela de inicio de partida: badge, titulo, subtitulo e
+  atalhos de navegacao. A formacao do jogador aparece na ficha (`PlayerCard`).
 - Todos os textos fixos da interface estao em pt-BR.
 - Fontes: Manrope (texto), Sora (titulos) e Jersey 10 (`font-pixel`, apenas
   labels, menus e placares). Press Start 2P e Pixelify Sans foram descartadas:
@@ -412,9 +411,8 @@ tambem tenha sido pedida.
   como um `S` espelhado. Como a Jersey 10 tem altura de maiuscula pequena,
   `.font-pixel` usa `font-size-adjust: cap-height 1`.
 - Componentes base: `PixelButton`, `RetroBadge`, `GameSection`, `PixelSprite`,
-  `RetroMenu`, `PlayerCard`, `PlayerStat`, `ScoreBoard`, `MatchCard`,
-  `CareerTimeline`, `TrophyCard`, `StageNav`, `Breadcrumbs`, `GameOver`,
-  `PitchRadar`.
+  `PlayerCard`, `PlayerStat`, `ScoreBoard`, `MatchCard`,
+  `CareerTimeline`, `TrophyCard`, `StageNav`, `Breadcrumbs`, `GameOver`.
 - Animacoes usam `steps()` e respeitam `prefers-reduced-motion`.
 
 ### Estatisticas do GitHub

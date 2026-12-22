@@ -21,6 +21,49 @@ const HEADING_CLASS_NAMES: Record<string, string> = {
   h6: 'rich-text mb-4 mt-8 scroll-mt-28 text-base font-bold text-ink',
 }
 
+const PARAGRAPH_CLASS_NAME =
+  'rich-text mb-5 text-[1.125rem] leading-8 text-ink/85 sm:text-xl sm:leading-9'
+
+const TABLE_PARAGRAPH_CLASS_NAME = 'text-sm leading-6 text-ink/85'
+
+const hasNoteLabel = (spans: prismic.RTParagraphNode['spans'] | undefined) => {
+  return Boolean(
+    spans?.some((span) => span.type === 'label' && span.data.label === 'note'),
+  )
+}
+
+const isFullNoteParagraph = (
+  text: string,
+  spans: prismic.RTParagraphNode['spans'] | undefined,
+) => {
+  return Boolean(
+    spans?.some(
+      (span) =>
+        span.type === 'label' &&
+        span.data.label === 'note' &&
+        span.start === 0 &&
+        span.end === text.length,
+    ),
+  )
+}
+
+const renderParagraph = (
+  text: string,
+  spans: prismic.RTParagraphNode['spans'] | undefined,
+  children: ReactNode,
+  className: string,
+) => {
+  if (!hasNoteLabel(spans)) {
+    return <p className={className}>{children}</p>
+  }
+
+  if (isFullNoteParagraph(text, spans)) {
+    return children
+  }
+
+  return <div className={className}>{children}</div>
+}
+
 type PrismicTableCell = {
   key?: string
   type?: 'header' | 'data'
@@ -83,11 +126,8 @@ const createRichTextComponents = (
     heading4: ({ children }) => renderHeading('heading4', children),
     heading5: ({ children }) => renderHeading('heading5', children),
     heading6: ({ children }) => renderHeading('heading6', children),
-    paragraph: ({ children }) => (
-      <p className="rich-text mb-5 text-[1.125rem] leading-8 text-ink/85 sm:text-xl sm:leading-9">
-        {children}
-      </p>
-    ),
+    paragraph: ({ node, children }) =>
+      renderParagraph(node.text, node.spans, children, PARAGRAPH_CLASS_NAME),
     strong: ({ children }) => (
       <strong className="rich-text font-semibold text-ink">{children}</strong>
     ),
@@ -159,9 +199,13 @@ const createRichTextComponents = (
 }
 
 const tableCellComponents: JSXMapSerializer = {
-  paragraph: ({ children }) => (
-    <p className="text-sm leading-6 text-ink/85">{children}</p>
-  ),
+  paragraph: ({ node, children }) =>
+    renderParagraph(
+      node.text,
+      node.spans,
+      children,
+      TABLE_PARAGRAPH_CLASS_NAME,
+    ),
   strong: ({ children }) => (
     <strong className="font-semibold text-ink">{children}</strong>
   ),

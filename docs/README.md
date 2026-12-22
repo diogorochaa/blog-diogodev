@@ -10,10 +10,10 @@
 | [`../test/TESTING.md`](../test/TESTING.md)         | Pessoas e agentes | Testes, cobertura, mutação e CI         |
 | [`../src/storybook/docs/`](../src/storybook/docs/) | Pessoas           | Catálogo visual no Storybook            |
 
-Skills de criação de demanda:
+Skills:
 
-- Cursor: `.cursor/skills/create-demand/`
-- Claude: `.claude/skills/create-demand/`
+- Demanda — Cursor: `.cursor/skills/create-demand/`; Claude: `.claude/skills/create-demand/`
+- Higiene (lint, check, código sujo, arquivos mortos) — Cursor: `.cursor/skills/repo-hygiene/`; Claude: `.claude/skills/repo-hygiene/`
 
 Rules de arquitetura:
 
