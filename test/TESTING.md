@@ -164,15 +164,7 @@ Download from the GitHub Actions run page:
 
 ### Quality Report
 
-The CI writes a consolidated Markdown summary to the GitHub Actions run, with:
-
-1. Static analysis status (lint, typecheck, audit)
-2. Unit test results (passed, failed, total)
-3. Code coverage (lines, branches, functions, statements vs thresholds)
-4. E2E test results
-5. Mutation testing score
-6. Build and quality gate status
-7. Links to downloadable artifacts
+The CI writes one Markdown table to the GitHub Actions run, with a row per check: lint, typecheck, unit tests, coverage, E2E, mutation, build and quality gate. Detailed HTML reports stay in the artifacts above. Vitest does not append its own job summary, including during mutation, where a failing test run usually means the mutant was killed.
 
 ## Thresholds Configuration
 

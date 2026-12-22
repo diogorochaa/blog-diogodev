@@ -34,7 +34,12 @@ export default defineConfig({
           'junit',
           'json',
           ...(process.env.GITHUB_ACTIONS === 'true'
-            ? (['github-actions'] as const)
+            ? [
+                ['github-actions', { jobSummary: { enabled: false } }] as [
+                  'github-actions',
+                  { jobSummary: { enabled: false } },
+                ],
+              ]
             : []),
           ['allure-vitest/reporter', { resultsDir: 'test/allure-results' }],
         ]

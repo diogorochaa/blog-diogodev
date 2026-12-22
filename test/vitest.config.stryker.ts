@@ -12,6 +12,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['test/vitest.setup.ts'],
+    reporters: ['dot'],
     include: [
       'test/unit/utils/player-identity/playerIdentity.spec.ts',
       'test/unit/utils/search-posts/**/*.spec.ts',

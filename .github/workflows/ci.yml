@@ -309,113 +309,49 @@ jobs:
       - name: Write consolidated summary
         if: always()
         run: |
-          echo "# CI Quality Report" >> "$GITHUB_STEP_SUMMARY"
-
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "## 1. Static Analysis" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Check | Status |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|-------|--------|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Lint (Oxlint) | ${{ needs.lint.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Format (Oxfmt) | ${{ needs.lint.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Type check (TypeScript) | ${{ needs.typecheck.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| npm audit | ${{ needs.lint.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
+          UNIT="${{ needs.test.result == 'success' && '✅ pass' || '❌ fail' }}"
+          COVERAGE="—"
+          E2E="${{ needs.e2e.result == 'success' && '✅ pass' || '❌ fail' }}"
+          MUTATION="${{ needs.mutation.result == 'success' && '✅ pass' || '❌ fail' }}"
 
           if [ -f artifacts/test-results/results.json ]; then
-            TOTAL=$(jq '.numTotalTests' artifacts/test-results/results.json)
             PASSED=$(jq '.numPassedTests' artifacts/test-results/results.json)
-            FAILED=$(jq '.numFailedTests' artifacts/test-results/results.json)
-            FILES=$(jq '.numTotalTestSuites' artifacts/test-results/results.json)
-            SUCCESS=$(jq '.success' artifacts/test-results/results.json)
-            BADGE=$( [ "$SUCCESS" = "true" ] && echo "✅ pass" || echo "❌ fail" )
-
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "## 2. Unit Tests (${BADGE})" >> "$GITHUB_STEP_SUMMARY"
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Metric | Value |" >> "$GITHUB_STEP_SUMMARY"
-            echo "|--------|-------|" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Test suites | ${FILES} |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Tests passed | ${PASSED} |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Tests failed | ${FAILED} |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Total tests | ${TOTAL} |" >> "$GITHUB_STEP_SUMMARY"
+            TOTAL=$(jq '.numTotalTests' artifacts/test-results/results.json)
+            UNIT="${PASSED}/${TOTAL} · ${UNIT}"
           fi
 
           if [ -f artifacts/coverage-report/coverage-summary.json ]; then
             LINES=$(jq '.total.lines.pct' artifacts/coverage-report/coverage-summary.json)
-            BRANCHES=$(jq '.total.branches.pct' artifacts/coverage-report/coverage-summary.json)
-            FUNCTIONS=$(jq '.total.functions.pct' artifacts/coverage-report/coverage-summary.json)
-            STATEMENTS=$(jq '.total.statements.pct' artifacts/coverage-report/coverage-summary.json)
-
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "## 3. Code Coverage" >> "$GITHUB_STEP_SUMMARY"
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Metric | Coverage | Threshold |" >> "$GITHUB_STEP_SUMMARY"
-            echo "|--------|----------|-----------|" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Lines | ${LINES}% | 90% |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Branches | ${BRANCHES}% | 90% |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Functions | ${FUNCTIONS}% | 90% |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Statements | ${STATEMENTS}% | 90% |" >> "$GITHUB_STEP_SUMMARY"
+            COVERAGE="${LINES}% lines"
           fi
 
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "## 4. E2E Tests (Playwright)" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Check | Status |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|-------|--------|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| E2E tests | ${{ needs.e2e.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
-
           if [ -f artifacts/e2e-results/results.json ]; then
-            E2E_EXPECTED=$(jq '.stats.expected // 0' artifacts/e2e-results/results.json)
-            E2E_UNEXPECTED=$(jq '.stats.unexpected // 0' artifacts/e2e-results/results.json)
-            E2E_FLAKY=$(jq '.stats.flaky // 0' artifacts/e2e-results/results.json)
-            echo "| Tests passed | ${E2E_EXPECTED} |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Tests failed | ${E2E_UNEXPECTED} |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Flaky | ${E2E_FLAKY} |" >> "$GITHUB_STEP_SUMMARY"
+            E2E_PASSED=$(jq '.stats.expected // 0' artifacts/e2e-results/results.json)
+            E2E="${E2E_PASSED} passed · ${E2E}"
           fi
 
           if [ -f artifacts/mutation-report/mutation-report.json ]; then
             KILLED=$(jq '[.files[].mutants[] | select(.status == "Killed")] | length' artifacts/mutation-report/mutation-report.json)
             SURVIVED=$(jq '[.files[].mutants[] | select(.status == "Survived")] | length' artifacts/mutation-report/mutation-report.json)
-            TIMEOUT=$(jq '[.files[].mutants[] | select(.status == "Timeout")] | length' artifacts/mutation-report/mutation-report.json)
-            NO_COV=$(jq '[.files[].mutants[] | select(.status == "NoCoverage")] | length' artifacts/mutation-report/mutation-report.json)
             TOTAL_MUT=$((KILLED + SURVIVED))
             SCORE=$( [ "$TOTAL_MUT" -gt 0 ] && echo "scale=1; $KILLED * 100 / $TOTAL_MUT" | bc || echo "N/A" )
-
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "## 5. Mutation Testing (Stryker)" >> "$GITHUB_STEP_SUMMARY"
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Metric | Value | Threshold |" >> "$GITHUB_STEP_SUMMARY"
-            echo "|--------|-------|-----------|" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Mutants killed | ${KILLED} | — |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Mutants survived | ${SURVIVED} | — |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Timeouts | ${TIMEOUT} | — |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| No coverage | ${NO_COV} | — |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| **Mutation score** | **${SCORE}%** | **60%** |" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "## 5. Mutation Testing" >> "$GITHUB_STEP_SUMMARY"
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "_Mutation report not generated in this run._" >> "$GITHUB_STEP_SUMMARY"
+            MUTATION="${SCORE}% · ${MUTATION}"
           fi
 
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "## 6. Build & Quality Gate" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Check | Status |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|-------|--------|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Next.js build | ${{ needs.build.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Quality gate | ${{ needs.quality-gate.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
-
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "## Artifacts" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Artifact | Description |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|----------|-------------|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| test-results | JUnit XML + JSON (unit tests) |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| coverage-report | HTML report + JSON summary |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| mutation-report | Stryker HTML + JSON |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| e2e-results | Playwright HTML report, screenshots, traces |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| allure-results-unit | Allure test data |" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "# CI"
+            echo ""
+            echo "| Check | Result |"
+            echo "|-------|--------|"
+            echo "| Lint / format / audit | ${{ needs.lint.result == 'success' && '✅ pass' || '❌ fail' }} |"
+            echo "| Type check | ${{ needs.typecheck.result == 'success' && '✅ pass' || '❌ fail' }} |"
+            echo "| Unit tests | ${UNIT} |"
+            echo "| Coverage | ${COVERAGE} |"
+            echo "| E2E | ${E2E} |"
+            echo "| Mutation | ${MUTATION} |"
+            echo "| Build | ${{ needs.build.result == 'success' && '✅ pass' || '❌ fail' }} |"
+            echo "| Quality gate | ${{ needs.quality-gate.result == 'success' && '✅ pass' || '❌ fail' }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   deploy-vercel:
     name: Deploy (Vercel)
