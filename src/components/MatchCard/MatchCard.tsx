@@ -50,13 +50,11 @@ export const MatchCard = ({
       </div>
 
       <div className="pitch-surface flex items-center justify-between gap-3 border-b-2 border-line-strong px-4 py-5">
-        <span className="pixel-label on-pitch text-[10px] text-ink">
-          {HOME_TEAM}
-        </span>
-        <span aria-hidden className="on-pitch font-pixel text-sm text-accent">
+        <span className="pixel-label text-[10px] text-ink">{HOME_TEAM}</span>
+        <span aria-hidden className=" font-pixel text-sm text-accent">
           X
         </span>
-        <span className="pixel-label on-pitch max-w-[45%] truncate text-right text-[10px] text-score">
+        <span className="pixel-label max-w-[45%] truncate text-right text-[10px] text-score">
           {title}
         </span>
       </div>

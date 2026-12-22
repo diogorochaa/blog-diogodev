@@ -74,11 +74,11 @@ export const ProjectPageContent = ({
           aria-hidden
           className="pitch-surface flex items-center justify-center gap-4 border-b-2 border-line-strong px-5 py-6 sm:gap-8"
         >
-          <span className="pixel-label on-pitch text-xs text-ink sm:text-sm">
+          <span className="pixel-label text-xs text-ink sm:text-sm">
             Diogo FC
           </span>
-          <span className="on-pitch font-pixel text-base text-accent">X</span>
-          <span className="pixel-label on-pitch truncate text-xs text-score sm:text-sm">
+          <span className=" font-pixel text-base text-accent">X</span>
+          <span className="pixel-label truncate text-xs text-score sm:text-sm">
             {project.title}
           </span>
         </div>
@@ -187,7 +187,7 @@ export const ProjectPageContent = ({
           aria-labelledby="replays-title"
           className="flex flex-col gap-4"
         >
-          <h2 id="replays-title" className="pixel-label on-pitch text-ink">
+          <h2 id="replays-title" className="pixel-label text-ink">
             Melhores momentos
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2">

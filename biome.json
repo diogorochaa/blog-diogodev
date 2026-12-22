@@ -12,7 +12,8 @@
       "!!**/.next",
       "!!**/.cache",
       "!!**/storybook-static",
-      "!!**/coverage"
+      "!!**/coverage",
+      "!!**/test-results"
     ]
   },
   "formatter": {

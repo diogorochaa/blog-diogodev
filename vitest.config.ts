@@ -5,6 +5,15 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 
+const ciReporters = process.env.CI
+  ? [
+      'default',
+      'junit',
+      'json',
+      ...(process.env.GITHUB_ACTIONS === 'true' ? ['github-actions'] : []),
+    ]
+  : ['default']
+
 const srcPath = fileURLToPath(new URL('./src', import.meta.url))
 const localPlaywrightLibsPath = fileURLToPath(
   new URL('./.cache/playwright-libs/usr/lib/x86_64-linux-gnu', import.meta.url),
@@ -25,9 +34,13 @@ export default defineConfig({
     jsx: 'automatic',
   },
   test: {
+    reporters: ciReporters,
+    outputFile: process.env.CI
+      ? { junit: 'test-results/junit.xml', json: 'test-results/results.json' }
+      : undefined,
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'html'],
+      reporter: ['text', 'html', 'json-summary'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.stories.*', 'src/slices/**', 'src/storybook/**'],
     },

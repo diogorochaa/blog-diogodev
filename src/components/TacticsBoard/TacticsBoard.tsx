@@ -41,7 +41,7 @@ export const TacticsBoard = ({ items, principles }: TacticsBoardProps) => {
               key={line}
               className="flex flex-col items-center gap-3 sm:flex-row sm:gap-6"
             >
-              <span className="pixel-label on-pitch w-24 shrink-0 text-center text-[10px] text-ink sm:text-left">
+              <span className="pixel-label w-24 shrink-0 text-center text-[10px] text-ink sm:text-left">
                 {LINE_LABELS[line]}
               </span>
               <ul className="flex flex-1 flex-wrap items-stretch justify-center gap-3 sm:gap-4">
@@ -72,7 +72,7 @@ export const TacticsBoard = ({ items, principles }: TacticsBoardProps) => {
 
       {principles.length > 0 ? (
         <div className="flex flex-col gap-3">
-          <h3 className="pixel-label on-pitch text-ink">Princípios de jogo</h3>
+          <h3 className="pixel-label text-ink">Princípios de jogo</h3>
           <ul className="flex flex-wrap gap-2">
             {principles.map((principle) => (
               <li

@@ -100,7 +100,7 @@ export const GitHubStatsSkeleton = () => {
           </div>
         ))}
       </div>
-      <p className="pixel-label on-pitch text-ink">
+      <p className="pixel-label text-ink">
         Carregando<span className="animate-blink">_</span>
       </p>
     </div>

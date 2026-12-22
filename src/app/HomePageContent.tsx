@@ -8,6 +8,7 @@ import { CareerTimeline } from '@/components/CareerTimeline'
 import { GameSection } from '@/components/GameSection'
 import { GitHubStats, GitHubStatsSkeleton } from '@/components/GitHubStats'
 import { HomeHero } from '@/components/HomeHero'
+import type { HomeHeroShortcut } from '@/components/HomeHero/HomeHero.types'
 import { InterestCard } from '@/components/InterestCard'
 import { JsonLd } from '@/components/JsonLd'
 import {
@@ -16,7 +17,6 @@ import {
   repoToMatchCard,
 } from '@/components/MatchCard'
 import { PlayerCard } from '@/components/PlayerCard'
-import type { RetroMenuItem } from '@/components/RetroMenu'
 import { SliceRenderer } from '@/components/SliceRenderer'
 import { TacticsBoard } from '@/components/TacticsBoard'
 import { TrophyCard } from '@/components/TrophyCard'
@@ -294,7 +294,7 @@ export const HomePageContent = ({
   )
   const visibleIds = new Set(visibleSections.map((section) => section.id))
 
-  const menuItems: RetroMenuItem[] = [
+  const menuItems: HomeHeroShortcut[] = [
     visibleIds.has('latest-articles')
       ? {
           label: 'Novidades',
@@ -316,7 +316,7 @@ export const HomePageContent = ({
     visibleIds.has('extra')
       ? { label: 'Extra', hint: 'Fora de campo', href: '#extra' }
       : null,
-  ].filter((item): item is RetroMenuItem => item !== null)
+  ].filter((item): item is HomeHeroShortcut => item !== null)
 
   return (
     <main className="flex flex-col gap-16 sm:gap-24">

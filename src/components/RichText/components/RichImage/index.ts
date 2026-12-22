@@ -1,1 +1,1 @@
-export { RichImage, toRichImageSrc } from './RichImage'
+export { RichImage } from './RichImage'

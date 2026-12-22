@@ -50,7 +50,7 @@ export const AboutPageContent = ({
           <RetroBadge variant="accent" className="self-start">
             Ficha do jogador
           </RetroBadge>
-          <h1 className="on-pitch font-display text-4xl font-extrabold text-ink sm:text-5xl">
+          <h1 className=" font-display text-4xl font-extrabold text-ink sm:text-5xl">
             {aboutContent.title}
           </h1>
         </header>

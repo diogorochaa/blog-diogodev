@@ -18,7 +18,7 @@ const GITHUB_HTML_URL_PATTERN = /^https:\/\/github\.com\//i
 const GITHUB_AVATAR_URL_PATTERN =
   /^https:\/\/avatars\.githubusercontent\.com\//i
 
-export const resolveGithubUsername = (user?: string) => {
+const resolveGithubUsername = (user?: string) => {
   const candidate = user?.trim() ?? ''
   return GITHUB_USERNAME_PATTERN.test(candidate) ? candidate : GITHUB_USER
 }

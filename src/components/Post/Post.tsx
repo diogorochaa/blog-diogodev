@@ -85,12 +85,10 @@ export const Post = ({
           aria-hidden
           className="pitch-surface flex items-center justify-between border-t-2 border-line-strong px-5 py-2"
         >
-          <span className="pixel-label on-pitch text-[9px] text-ink">
+          <span className="pixel-label text-[9px] text-ink">
             Início de jogo
           </span>
-          <span className="pixel-label on-pitch text-[9px] text-score">
-            Diogo FC
-          </span>
+          <span className="pixel-label text-[9px] text-score">Diogo FC</span>
         </div>
       </header>
 

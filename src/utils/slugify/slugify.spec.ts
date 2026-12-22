@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createUniqueSlug, slugify } from './slugify'
+import { createUniqueSlug, slugify, toTagSlug } from './slugify'
 
 describe('slugify', () => {
   it('normalizes accents and spaces', () => {
@@ -21,5 +21,19 @@ describe('createUniqueSlug', () => {
     expect(createUniqueSlug('Conceitos de MCP', used)).toBe(
       'conceitos-de-mcp-2',
     )
+  })
+})
+
+describe('toTagSlug', () => {
+  it('slugifies tag labels', () => {
+    expect(toTagSlug('Rate Limiting')).toBe('rate-limiting')
+  })
+
+  it('falls back when the tag has no letters or numbers', () => {
+    expect(toTagSlug('!!!')).toBe('tag')
+  })
+
+  it('keeps already normalized tags', () => {
+    expect(toTagSlug('arquitetura')).toBe('arquitetura')
   })
 })

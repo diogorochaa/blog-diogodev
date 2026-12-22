@@ -95,12 +95,6 @@ pre::-webkit-scrollbar {
    */
 
   /* Text placed straight on the grass gets the 1px outline of SNES HUD text. */
-  .on-pitch,
-  .on-pitch-soft,
-  .hud-title {
-    text-shadow: none;
-  }
-
   .pixel-frame {
     @apply border-2 border-line-strong bg-surface;
     box-shadow: var(--shadow-pixel);

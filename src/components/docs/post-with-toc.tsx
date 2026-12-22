@@ -12,7 +12,7 @@ type PostWithTocProps = {
   children: ReactNode
 }
 
-export const READER_MODE_STORAGE_KEY = 'blog:reader-mode'
+const READER_MODE_STORAGE_KEY = 'blog:reader-mode'
 
 const WIDE_SCREEN_QUERY = '(min-width: 1280px)'
 

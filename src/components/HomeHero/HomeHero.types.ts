@@ -1,5 +1,10 @@
-import type { RetroMenuItem } from '@/components/RetroMenu'
 import type { PlayerIdentity } from '@/utils/player-identity'
+
+export type HomeHeroShortcut = {
+  label: string
+  hint: string
+  href: string
+}
 
 export type HomeHeroFeatured = {
   title: string
@@ -14,6 +19,6 @@ export type HomeHeroProps = {
   badge: string
   title: string
   subtitle: string
-  menuItems: RetroMenuItem[]
+  menuItems: HomeHeroShortcut[]
   featured?: HomeHeroFeatured
 }

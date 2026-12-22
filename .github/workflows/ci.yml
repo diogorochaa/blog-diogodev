@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   quality:
@@ -35,8 +36,75 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
-      - name: Run quality checks
-        run: npm run verify
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run tests with coverage
+        run: npm run test:ci
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Write test summary
+        if: always()
+        run: |
+          if [ -f test-results/results.json ]; then
+            TOTAL=$(jq '.numTotalTests' test-results/results.json)
+            PASSED=$(jq '.numPassedTests' test-results/results.json)
+            FAILED=$(jq '.numFailedTests' test-results/results.json)
+            FILES=$(jq '.numTotalTestSuites' test-results/results.json)
+            SUCCESS=$(jq '.success' test-results/results.json)
+
+            if [ "$SUCCESS" = "true" ]; then
+              BADGE="pass"
+            else
+              BADGE="fail"
+            fi
+
+            echo "## Test Results (${BADGE})" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Metric | Value |" >> "$GITHUB_STEP_SUMMARY"
+            echo "|--------|-------|" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Test suites | ${FILES} |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Tests passed | ${PASSED} |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Tests failed | ${FAILED} |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Total tests | ${TOTAL} |" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          if [ -f coverage/coverage-summary.json ]; then
+            LINES=$(jq '.total.lines.pct' coverage/coverage-summary.json)
+            BRANCHES=$(jq '.total.branches.pct' coverage/coverage-summary.json)
+            FUNCTIONS=$(jq '.total.functions.pct' coverage/coverage-summary.json)
+            STATEMENTS=$(jq '.total.statements.pct' coverage/coverage-summary.json)
+
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "## Coverage" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Metric | Coverage |" >> "$GITHUB_STEP_SUMMARY"
+            echo "|--------|----------|" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Lines | ${LINES}% |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Branches | ${BRANCHES}% |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Functions | ${FUNCTIONS}% |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| Statements | ${STATEMENTS}% |" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Build project
         env:
@@ -45,6 +113,33 @@ jobs:
           PRISMIC_ACCESS_TOKEN: ${{ secrets.PRISMIC_ACCESS_TOKEN }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://example.com' }}
         run: npm run build
+
+  artifact-check:
+    runs-on: ubuntu-latest
+    needs: quality
+    if: ${{ always() && needs.quality.result != 'cancelled' && needs.quality.result != 'skipped' }}
+
+    steps:
+      - name: Download test results
+        uses: actions/download-artifact@v8
+        with:
+          name: test-results
+          path: artifact-check/test-results
+
+      - name: Download coverage report
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-report
+          path: artifact-check/coverage-report
+
+      - name: Confirm downloaded artifacts
+        run: |
+          test -s artifact-check/test-results/junit.xml
+          test -s artifact-check/test-results/results.json
+          test -s artifact-check/coverage-report/index.html
+          test -s artifact-check/coverage-report/coverage-summary.json
+          grep -q '<testsuites' artifact-check/test-results/junit.xml
+          jq -e '.success != null and .numTotalTests > 0' artifact-check/test-results/results.json
 
   deploy-vercel:
     runs-on: ubuntu-latest
