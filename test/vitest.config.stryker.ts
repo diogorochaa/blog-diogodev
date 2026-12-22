@@ -12,7 +12,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['test/vitest.setup.ts'],
-    include: ['test/unit/**/*.spec.ts', 'test/unit/**/*.spec.tsx'],
+    include: [
+      'test/unit/utils/**/*.spec.ts',
+      'test/unit/services/**/*.spec.ts',
+      'test/unit/lib/**/*.spec.ts',
+      'test/unit/branch-close.spec.tsx',
+    ],
   },
   resolve: {
     alias: {

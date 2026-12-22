@@ -7,31 +7,29 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # ┌──────────────────────────────────────────────────────────────────────┐
 # │  lint ──┐                                                           │
-# │         ├─► test ─┬─► mutation ──┐                                  │
-# │  types ─┘         │             ├─► quality-gate ─► report          │
-# │                   ├─► e2e ──────┘                                   │
-# │                   └─► build ──────────────────────► deploy-vercel   │
+# │         ├─► test ─────────┐                                         │
+# │  types ─┼─► mutation ─────┼─► quality-gate ─► report                │
+# │         ├─► e2e ──────────┤                                         │
+# │         └─► build ────────┴─► deploy-vercel                         │
 # └──────────────────────────────────────────────────────────────────────┘
 
 jobs:
-  # ── Stage 1: Static analysis (parallel) ────────────────────────
   lint:
     name: Lint (Oxlint + Oxfmt)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
-      - run: npm ci --prefer-offline --no-audit
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-deps
       - name: Lint
         run: npm run lint
       - name: Format check
@@ -42,37 +40,41 @@ jobs:
   typecheck:
     name: Type check (TypeScript)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-deps
+      - uses: actions/cache@v6
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
-      - run: npm ci --prefer-offline --no-audit
+          path: tsconfig.tsbuildinfo
+          key: ${{ runner.os }}-tsbuildinfo-${{ hashFiles('package-lock.json', 'tsconfig.json') }}-${{ github.sha }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-tsbuildinfo-${{ hashFiles('package-lock.json', 'tsconfig.json') }}-
       - name: Type check
         run: npm run typecheck
 
-  # ── Stage 2: Unit tests with coverage ──────────────────────────
   test:
     name: Unit tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [lint, typecheck]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-deps
+      - uses: actions/cache@v6
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
-      - run: npm ci --prefer-offline --no-audit
+          path: node_modules/.vite
+          key: ${{ runner.os }}-vite-${{ hashFiles('package-lock.json', 'test/vitest.config.ts', 'test/vitest.setup.ts') }}-${{ github.sha }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-vite-${{ hashFiles('package-lock.json', 'test/vitest.config.ts', 'test/vitest.setup.ts') }}-
+            ${{ runner.os }}-vite-
 
       - name: Run unit tests with coverage
         run: npm run test:ci
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: test/test-results/
@@ -81,7 +83,7 @@ jobs:
 
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: test/coverage/
@@ -90,56 +92,76 @@ jobs:
 
       - name: Upload Allure results (unit)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-results-unit
           path: test/allure-results/
           if-no-files-found: ignore
           retention-days: 14
 
-  # ── Stage 3a: Mutation testing ─────────────────────────────────
   mutation:
     name: Mutation tests (Stryker)
     runs-on: ubuntu-latest
-    needs: test
-    continue-on-error: true
+    timeout-minutes: 45
+    needs: [lint, typecheck]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-deps
+      - uses: actions/cache/restore@v6
+        id: stryker-cache
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
-      - run: npm ci --prefer-offline --no-audit
+          path: test/stryker-incremental.json
+          key: ${{ runner.os }}-stryker-${{ hashFiles('package-lock.json', 'test/stryker.config.mjs', 'test/vitest.config.stryker.ts', 'test/vitest.setup.ts') }}-${{ github.sha }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-stryker-${{ hashFiles('package-lock.json', 'test/stryker.config.mjs', 'test/vitest.config.stryker.ts', 'test/vitest.setup.ts') }}-
 
       - name: Run Stryker mutation tests
         run: npm run test:mutation:ci
 
+      - name: Save Stryker incremental cache
+        if: always() && hashFiles('test/stryker-incremental.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: test/stryker-incremental.json
+          key: ${{ runner.os }}-stryker-${{ hashFiles('package-lock.json', 'test/stryker.config.mjs', 'test/vitest.config.stryker.ts', 'test/vitest.setup.ts') }}-${{ github.sha }}-${{ github.run_id }}
+
       - name: Upload mutation report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mutation-report
           path: test/mutation-report/
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 14
 
-  # ── Stage 3b: E2E tests (Playwright) ───────────────────────────
   e2e:
     name: E2E tests (Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     needs: test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-deps
+      - name: Resolve Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: playwright-cache
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
-      - run: npm ci --prefer-offline --no-audit
-
-      - name: Install Playwright browsers
-        run: npx playwright install chromium --with-deps
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ steps.playwright.outputs.version }}
+      - name: Install Playwright OS dependencies
+        run: npx playwright install-deps chromium
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+      - uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'styles/**', 'next.config.mjs', 'tsconfig.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
 
       - name: Build for E2E
         env:
@@ -169,32 +191,27 @@ jobs:
 
       - name: Upload E2E results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-results
           path: test/e2e-results/
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 14
 
-  # ── Stage 3c: Build ────────────────────────────────────────────
   build:
     name: Build (Next.js)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-deps
+      - uses: actions/cache@v6
         with:
           path: .next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'styles/**', 'next.config.mjs', 'tsconfig.json') }}
           restore-keys: |
-            ${{ runner.os }}-nextjs-
-      - run: npm ci --prefer-offline --no-audit
+            ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
 
       - name: Build project
         env:
@@ -204,80 +221,86 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://example.com' }}
         run: npm run build
 
-  # ── Stage 4: Quality gate ──────────────────────────────────────
   quality-gate:
     name: Quality gate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [test, mutation, e2e]
-    if: always() && needs.test.result != 'cancelled'
+    if: always() && needs.test.result != 'cancelled' && needs.mutation.result != 'cancelled' && needs.e2e.result != 'cancelled'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
 
       - name: Download test results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: test-results
           path: test/test-results
 
       - name: Download coverage report
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: coverage-report
           path: test/coverage
 
       - name: Download mutation report
-        uses: actions/download-artifact@v4
-        continue-on-error: true
+        uses: actions/download-artifact@v8
         with:
           name: mutation-report
           path: test/mutation-report
 
       - name: Download E2E results
-        uses: actions/download-artifact@v4
-        continue-on-error: true
+        uses: actions/download-artifact@v8
         with:
           name: e2e-results
           path: test/e2e-results
 
+      - name: Fail when a required job failed
+        if: needs.test.result != 'success' || needs.mutation.result != 'success' || needs.e2e.result != 'success'
+        run: |
+          echo "test=${{ needs.test.result }}"
+          echo "mutation=${{ needs.mutation.result }}"
+          echo "e2e=${{ needs.e2e.result }}"
+          exit 1
+
       - name: Evaluate quality gate
         id: gate
-        run: node scripts/quality-gate.mjs
+        run: npm run quality-gate:strict
 
-  # ── Stage 5: Consolidated report ───────────────────────────────
   report:
     name: Quality report
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [lint, typecheck, test, mutation, e2e, build, quality-gate]
     if: always() && needs.test.result != 'cancelled'
     steps:
       - name: Download test results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: test-results
           path: artifacts/test-results
 
       - name: Download coverage report
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: coverage-report
           path: artifacts/coverage-report
 
       - name: Download mutation report
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: mutation-report
           path: artifacts/mutation-report
 
       - name: Download E2E results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: e2e-results
@@ -288,7 +311,6 @@ jobs:
         run: |
           echo "# CI Quality Report" >> "$GITHUB_STEP_SUMMARY"
 
-          # ── Static Analysis ──
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "## 1. Static Analysis" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -299,7 +321,6 @@ jobs:
           echo "| Type check (TypeScript) | ${{ needs.typecheck.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| npm audit | ${{ needs.lint.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
 
-          # ── Unit Tests ──
           if [ -f artifacts/test-results/results.json ]; then
             TOTAL=$(jq '.numTotalTests' artifacts/test-results/results.json)
             PASSED=$(jq '.numPassedTests' artifacts/test-results/results.json)
@@ -319,7 +340,6 @@ jobs:
             echo "| Total tests | ${TOTAL} |" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-          # ── Coverage ──
           if [ -f artifacts/coverage-report/coverage-summary.json ]; then
             LINES=$(jq '.total.lines.pct' artifacts/coverage-report/coverage-summary.json)
             BRANCHES=$(jq '.total.branches.pct' artifacts/coverage-report/coverage-summary.json)
@@ -337,7 +357,6 @@ jobs:
             echo "| Statements | ${STATEMENTS}% | 90% |" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-          # ── E2E ──
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "## 4. E2E Tests (Playwright)" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -354,7 +373,6 @@ jobs:
             echo "| Flaky | ${E2E_FLAKY} |" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-          # ── Mutation Testing ──
           if [ -f artifacts/mutation-report/mutation-report.json ]; then
             KILLED=$(jq '[.files[].mutants[] | select(.status == "Killed")] | length' artifacts/mutation-report/mutation-report.json)
             SURVIVED=$(jq '[.files[].mutants[] | select(.status == "Survived")] | length' artifacts/mutation-report/mutation-report.json)
@@ -380,7 +398,6 @@ jobs:
             echo "_Mutation report not generated in this run._" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-          # ── Build + Quality Gate ──
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "## 6. Build & Quality Gate" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -389,7 +406,6 @@ jobs:
           echo "| Next.js build | ${{ needs.build.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| Quality gate | ${{ needs.quality-gate.result == 'success' && '✅ pass' || '❌ fail' }} |" >> "$GITHUB_STEP_SUMMARY"
 
-          # ── Artifacts ──
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "## Artifacts" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -401,10 +417,10 @@ jobs:
           echo "| e2e-results | Playwright HTML report, screenshots, traces |" >> "$GITHUB_STEP_SUMMARY"
           echo "| allure-results-unit | Allure test data |" >> "$GITHUB_STEP_SUMMARY"
 
-  # ── Deploy ─────────────────────────────────────────────────────
   deploy-vercel:
     name: Deploy (Vercel)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:

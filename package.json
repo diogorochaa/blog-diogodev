@@ -26,6 +26,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:mutation": "stryker run test/stryker.config.mjs",
+    "test:mutation:full": "stryker run test/stryker.config.mjs --force",
     "test:mutation:ci": "stryker run test/stryker.config.mjs --reporters clear-text,json,html",
     "test:e2e": "playwright test --config test/playwright.config.ts",
     "test:e2e:ui": "playwright test --config test/playwright.config.ts --ui",

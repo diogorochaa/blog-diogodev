@@ -5,6 +5,7 @@ export default {
   plugins: ['@stryker-mutator/vitest-runner'],
   vitest: {
     configFile: 'test/vitest.config.stryker.ts',
+    related: true,
   },
   mutate: [
     'src/utils/**/*.ts',
@@ -15,6 +16,17 @@ export default {
     '!src/**/*.stories.*',
     '!src/**/*.types.*',
     '!src/**/index.ts',
+  ],
+  ignorePatterns: [
+    '.next',
+    '.cache',
+    'storybook-static',
+    'test/coverage',
+    'test/e2e-results',
+    'test/playwright-report',
+    'test/allure-results',
+    'test/allure-report',
+    'test/mutation-report',
   ],
   reporters: ['clear-text', 'html', 'json'],
   tempDirName: 'test/.stryker-tmp',
@@ -29,6 +41,9 @@ export default {
     low: 60,
     break: null,
   },
-  timeoutMS: 30000,
-  concurrency: 2,
+  timeoutMS: 5000,
+  concurrency: '100%',
+  ignoreStatic: true,
+  incremental: true,
+  incrementalFile: 'test/stryker-incremental.json',
 }

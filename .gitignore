@@ -18,6 +18,8 @@
 /test/test-results
 /test/mutation-report
 /test/.stryker-tmp
+/test/stryker-incremental.json
+/node_modules/.vite
 /test/e2e-results
 /test/allure-results
 /test/allure-report

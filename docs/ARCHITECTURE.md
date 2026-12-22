@@ -153,7 +153,7 @@ Fontes: Manrope (texto), Sora (títulos), Jersey 10 (`font-pixel`) só em labels
 
 ## Qualidade
 
-Pipeline: lint e typecheck, unitários, mutação, E2E, quality gate, build. Relatórios em `test/`.
+Pipeline: lint e typecheck em paralelo; em seguida unitários, mutação, E2E e build. A mutação não espera os unitários. Relatórios e caches de teste ficam em `test/`. A CI reusa cache de npm, Vite, Next.js, Playwright e do arquivo incremental do Stryker.
 
 Comandos: `npm run check`, `npm run test:run`, `npm run test:coverage`, `npm run test:e2e`, `npm run build`.
 

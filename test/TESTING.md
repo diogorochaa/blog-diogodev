@@ -11,6 +11,7 @@ Architecture and agent rules live in [`../AGENTS.md`](../AGENTS.md) and [`../doc
 | `npm run test:ci`             | Run unit tests with coverage (CI mode) |
 | `npm run test:coverage`       | Run unit tests with coverage           |
 | `npm run test:mutation`       | Run Stryker mutation tests             |
+| `npm run test:mutation:full`  | Rebuild the Stryker incremental report |
 | `npm run test:e2e`            | Run Playwright E2E tests               |
 | `npm run test:e2e:ui`         | Open Playwright UI mode                |
 | `npm run test:e2e:headed`     | Run E2E tests in headed browser        |
@@ -72,8 +73,13 @@ The dev server starts automatically in local mode. In CI, a production build is 
 Mutation testing verifies that your tests actually detect code changes. A high mutation score means tests are effective, not just executing lines.
 
 ```bash
-npm run test:mutation       # full run
+npm run test:mutation       # incremental when test/stryker-incremental.json exists
+npm run test:mutation:full  # ignore the incremental cache and rerun every mutant
 ```
+
+Stryker mutates utils, Prismic helpers, content-service, portfolio mappers and `buildPlayerCardStats`. The Vitest config used by Stryker loads only the unit tests that cover those files, so UI coverage specs stay out of the mutation dry run. Static mutants are ignored because they force a full environment reload and dominate runtime; they stay visible in the report as ignored and do not count toward the score.
+
+The first run writes `test/stryker-incremental.json`. Later runs reuse killed mutants whose source and tests did not change. CI restores that file from cache. Dependency or Stryker config changes invalidate the cache and force a full mutation pass.
 
 ### How to interpret
 
@@ -94,6 +100,9 @@ Edit `test/stryker.config.mjs` to adjust:
 - `mutate` — files to mutate
 - `thresholds` — score thresholds
 - `timeoutMS` — timeout per mutant
+- `incrementalFile` — cache of previous mutation results
+- `concurrency` — worker count
+- `ignoreStatic` — skip mutants that only run at module load time
 
 ## Quality Gate
 
@@ -122,11 +131,24 @@ The CI runs on every PR and push to main:
 
 ```
 lint ──┐
-       ├─► test ─┬─► mutation ──┐
-types ─┘         │              ├─► quality-gate ─► report
-                 ├─► e2e ───────┘
-                 └─► build ──────────────────────► deploy
+       ├─► test ─────────┐
+types ─┼─► mutation ─────┼─► quality-gate ─► report
+       ├─► e2e ──────────┤
+       └─► build ────────┴─► deploy
 ```
+
+Mutation starts after lint and typecheck, in parallel with unit tests. E2E and the Next.js build still wait for unit tests.
+
+CI caches:
+
+- npm packages via `setup-node`
+- Vitest/Vite transforms in `node_modules/.vite`
+- TypeScript `tsconfig.tsbuildinfo`
+- Next.js `.next/cache` on build and E2E
+- Playwright Chromium in `~/.cache/ms-playwright`
+- Stryker incremental results in `test/stryker-incremental.json`
+
+The quality gate runs in strict mode: missing unit, coverage, mutation or E2E reports fail the job.
 
 ### Artifacts (14-day retention)
 

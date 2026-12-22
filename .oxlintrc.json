@@ -32,6 +32,7 @@
     "**/test-results/**",
     "**/mutation-report/**",
     "**/.stryker-tmp/**",
+    "**/stryker-incremental.json",
     "**/e2e-results/**",
     "**/allure-results/**",
     "**/allure-report/**",
