@@ -28,6 +28,9 @@ describe('buildPlayerCardStats', () => {
       valueLabel: '90',
       percent: 90,
     })
+    expect(result.note).toBe(
+      'Atributos ilustrativos: uma leitura bem-humorada das minhas áreas de atuação, não métricas.',
+    )
   })
 
   it('computes average when profile has no overall', () => {
@@ -67,7 +70,50 @@ describe('buildPlayerCardStats', () => {
     expect(result.stats).toHaveLength(2)
     expect(result.stats[0].label).toBe('TypeScript')
     expect(result.stats[0].valueLabel).toBe('6 anos')
+    expect(result.stats[0].percent).toBe(100)
+    expect(result.stats[1].label).toBe('React')
+    expect(result.stats[1].percent).toBeCloseTo((5 / 6) * 100)
     expect(result.overall).toBeNull()
+    expect(result.note).toBe('Tempo de uso de cada tecnologia no dia a dia.')
+  })
+
+  it('sorts experience stats by years even when the input is reversed', () => {
+    const result = buildPlayerCardStats(null, [
+      {
+        name: 'React',
+        startYear: 2021,
+        color: '#61dafb',
+        category: 'frontend',
+        iconKey: 'ReactIcon',
+      },
+      {
+        name: 'TypeScript',
+        startYear: 2020,
+        color: '#3178c6',
+        category: 'frontend',
+        iconKey: 'FileTsIcon',
+      },
+    ])
+
+    expect(result.stats.map((stat) => stat.label)).toEqual([
+      'TypeScript',
+      'React',
+    ])
+  })
+
+  it('keeps experience percents within 0-100 when every skill is new', () => {
+    const result = buildPlayerCardStats({ overall: 77 } as never, [
+      {
+        name: 'Go',
+        startYear: 2026,
+        color: '#00add8',
+        category: 'backend',
+        iconKey: 'GoIcon',
+      },
+    ])
+
+    expect(result.stats[0].percent).toBe(0)
+    expect(result.overall).toBe(77)
   })
 
   it('uses level as percent when provided', () => {

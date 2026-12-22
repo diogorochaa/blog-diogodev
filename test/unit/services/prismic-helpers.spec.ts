@@ -112,6 +112,10 @@ describe('asNumber', () => {
     expect(asNumber(Number.NaN, 10)).toBe(10)
     expect(asNumber(Number.POSITIVE_INFINITY, 10)).toBe(10)
   })
+
+  it('keeps a real number without coercing it again', () => {
+    expect(asNumber(0, 10)).toBe(0)
+  })
 })
 
 describe('asOptionalNumber', () => {
@@ -178,6 +182,13 @@ describe('asHttpUrl', () => {
 
   it('rejects URLs with credentials', () => {
     expect(asHttpUrl('https://user:pass@example.com')).toBe('')
+    expect(asHttpUrl('https://user@example.com')).toBe('')
+  })
+
+  it('trims string URLs and rejects malformed values', () => {
+    expect(asHttpUrl('  https://example.com  ')).toBe('https://example.com')
+    expect(asHttpUrl('http://[')).toBe('')
+    expect(asHttpUrl('http://example.com')).toBe('http://example.com')
   })
 
   it('rejects non-string non-object values', () => {
@@ -221,6 +232,7 @@ describe('asOneOf', () => {
 
   it('returns fallback for unknown value', () => {
     expect(asOneOf('x', ['a', 'b'] as const, 'a')).toBe('a')
+    expect(asOneOf('a', ['b', 'c'] as const, 'b')).toBe('b')
   })
 
   it('returns fallback for non-string', () => {
@@ -246,6 +258,7 @@ describe('remaining helper fallbacks', () => {
     }
     expect(asImage(image)).toEqual(image)
     expect(asHttpUrl({ link_type: 'Web' })).toBe('')
+    expect(asHttpUrl({})).toBe('')
   })
 
   it('reads a missing-type message from a plain object', () => {
@@ -255,6 +268,24 @@ describe('remaining helper fallbacks', () => {
         'page',
       ),
     ).toBe(true)
+  })
+
+  it('reads a missing-type message from the error itself', () => {
+    expect(
+      isMissingPrismicTypeError(
+        new Error("unexpected field 'my.page.uid'"),
+        'page',
+      ),
+    ).toBe(true)
+  })
+
+  it('ignores a non-object response payload', () => {
+    expect(
+      isMissingPrismicTypeError(
+        { response: "unexpected field 'my.page.uid'" },
+        'page',
+      ),
+    ).toBe(false)
   })
 })
 
@@ -267,5 +298,7 @@ describe('asDateString', () => {
     expect(asDateString('not a date')).toBe('')
     expect(asDateString(null)).toBe('')
     expect(asDateString(42)).toBe('')
+    expect(asDateString('x2024-01-15')).toBe('')
+    expect(asDateString('2024-01-1')).toBe('')
   })
 })

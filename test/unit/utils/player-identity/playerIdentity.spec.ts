@@ -28,9 +28,20 @@ describe('buildPlayerIdentity', () => {
     expect(identity.name).toBe('Nome GitHub')
     expect(identity.avatarUrl).toBe(github.avatar_url)
     expect(identity.role).toBe('')
+    expect(identity.specialties).toEqual([])
+    expect(identity.location).toBe('Brasil')
+    expect(identity.avatarAlt).toBe('Foto de Nome GitHub')
+    expect(identity.shirtNumber).toBeNull()
+    expect(identity.position).toBe('')
+    expect(identity.playStyle).toBe('')
+    expect(identity.formation).toBe('')
     expect(identity.links.map((link) => link.kind)).toEqual([
       'github',
       'linkedin',
+    ])
+    expect(identity.links.map((link) => link.label)).toEqual([
+      'GitHub',
+      'LinkedIn',
     ])
   })
 
@@ -43,11 +54,77 @@ describe('buildPlayerIdentity', () => {
     })
 
     expect(identity.name).toBe(mockProfile.name)
+    expect(identity.role).toBe(mockProfile.role)
+    expect(identity.specialties).toEqual(mockProfile.specialties)
+    expect(identity.location).toBe(mockProfile.location)
+    expect(identity.position).toBe(mockProfile.position)
+    expect(identity.playStyle).toBe(mockProfile.playStyle)
+    expect(identity.formation).toBe(mockProfile.formation)
     expect(identity.shirtNumber).toBe(10)
     expect(identity.links.map((link) => link.kind)).toEqual([
       'github',
       'linkedin',
     ])
+  })
+
+  it('falls back to GitHub when profile fields are empty', () => {
+    const identity = buildPlayerIdentity({
+      profile: {
+        ...mockProfile,
+        name: '',
+        location: '',
+        specialties: [],
+        position: '',
+        playStyle: '',
+        formation: '',
+        avatar: {},
+        links: {
+          github: '',
+          linkedin: '',
+          instagram: '',
+          twitter: '',
+          email: '',
+        },
+      },
+      github,
+      githubUrl: 'https://github.com/x',
+      fallbackLinks: { instagram: 'https://instagram.com/fallback' },
+    })
+
+    expect(identity.name).toBe('Nome GitHub')
+    expect(identity.location).toBe('Brasil')
+    expect(identity.specialties).toEqual([])
+    expect(identity.avatarUrl).toBe(github.avatar_url)
+    expect(identity.avatarAlt).toBe('Foto de Nome GitHub')
+    expect(identity.position).toBe('')
+    expect(identity.playStyle).toBe('')
+    expect(identity.formation).toBe('')
+    expect(identity.links.map((link) => link.kind)).toEqual([
+      'github',
+      'instagram',
+    ])
+  })
+
+  it('uses the profile avatar and alt text when they exist', () => {
+    const identity = buildPlayerIdentity({
+      profile: {
+        ...mockProfile,
+        avatar: {
+          id: 'foto',
+          url: 'https://images.prismic.io/blog/foto.png',
+          alt: 'Retrato do jogador',
+          dimensions: { width: 10, height: 10 },
+          edit: { x: 0, y: 0, zoom: 1, background: 'transparent' },
+          copyright: null,
+        },
+      },
+      github,
+      githubUrl: 'https://github.com/x',
+      fallbackLinks: {},
+    })
+
+    expect(identity.avatarUrl).toBe('https://images.prismic.io/blog/foto.png')
+    expect(identity.avatarAlt).toBe('Retrato do jogador')
   })
 
   it('builds social links from instagram, twitter or email alone', () => {

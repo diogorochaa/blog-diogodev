@@ -45,6 +45,17 @@ describe('toSafeHref', () => {
     expect(toSafeHref('mailto:a@b.com extra')).toBe('#')
   })
 
+  it('trims CMS values before validating them', () => {
+    expect(toSafeHref('  /blog  ')).toBe('/blog')
+    expect(toSafeHref('  https://diogo.dev  ')).toBe('https://diogo.dev')
+    expect(toSafeHref('  #conteudo  ')).toBe('#conteudo')
+  })
+
+  it('rejects malformed URLs', () => {
+    expect(toSafeHref('http://[')).toBe('#')
+    expect(toSafeHref('https://')).toBe('#')
+  })
+
   it('accepts valid http URLs', () => {
     expect(toSafeHref('http://example.com')).toBe('http://example.com')
   })

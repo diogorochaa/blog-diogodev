@@ -40,6 +40,11 @@ describe('ContentService mappers', () => {
     expect(content.title).toBe('')
     expect(content.featuredPostsLimit).toBe(1)
     expect(content.slices).toEqual([])
+    expect(content.subtitle).toBe('')
+  })
+
+  it('defaults the featured posts limit when the CMS omits it', () => {
+    expect(mapHomeContent({}).featuredPostsLimit).toBe(10)
   })
 
   it('maps about singleton data and sanitizes invalid experience values', () => {
@@ -83,6 +88,79 @@ describe('ContentService mappers', () => {
       iconKey: 'RocketLaunchIcon',
       color: '#22d3ee',
     })
+  })
+
+  it('maps the remaining about fields and experience fallbacks', () => {
+    const content = mapAboutContent({
+      title: 'Sobre',
+      greeting: 'Oi',
+      avatar_alt: 'Foto',
+      repos_label: 'Repos',
+      followers_label: 'Seguidores',
+      experience_heading: 'Experiencia',
+      experience_description: 'Descricao',
+      projects_heading: 'Projetos',
+      empty_projects_text: 'Vazio',
+      github_link_label: 'GitHub',
+      seo_title: 'SEO',
+      seo_description: 'SEO desc',
+      og_title: 'OG',
+      og_description: 'OG desc',
+      experiences: [
+        {
+          name: 'Node',
+          category: 'backend',
+          color: '  #0af  ',
+        },
+        {
+          name: 'Sem icone',
+          category: 12 as never,
+          color: '#ggghhh',
+        },
+      ],
+    })
+
+    expect(content).toMatchObject({
+      avatarAlt: 'Foto',
+      reposLabel: 'Repos',
+      followersLabel: 'Seguidores',
+      experienceHeading: 'Experiencia',
+      experienceDescription: 'Descricao',
+      projectsHeading: 'Projetos',
+      emptyProjectsText: 'Vazio',
+      githubLinkLabel: 'GitHub',
+      seoTitle: 'SEO',
+      seoDescription: 'SEO desc',
+      ogTitle: 'OG',
+      ogDescription: 'OG desc',
+    })
+    expect(content.experiences[0]).toEqual({
+      name: 'Node',
+      startYear: new Date().getFullYear(),
+      category: 'backend',
+      iconKey: 'CodeIcon',
+      color: '#0af',
+    })
+    expect(content.experiences[1]).toMatchObject({
+      name: 'Sem icone',
+      category: 'frontend',
+      iconKey: 'CodeIcon',
+      color: '#22d3ee',
+    })
+  })
+
+  it('rejects hex colors with extra characters', () => {
+    const content = mapAboutContent({
+      experiences: [
+        { name: 'Prefixo', color: 'x#22d3ee' },
+        { name: 'Sufixo', color: '#22d3ee00' },
+      ],
+    })
+
+    expect(content.experiences.map((item) => item.color)).toEqual([
+      '#22d3ee',
+      '#22d3ee',
+    ])
   })
 
   it('maps page data with safe navigation and footer defaults', () => {
@@ -171,6 +249,13 @@ describe('ContentService mappers', () => {
     expect(content.footerOrder).toBe(3)
   })
 
+  it('defaults navigation order when the CMS omits it', () => {
+    const content = mapPageContent('p', { title: 'T' })
+
+    expect(content.navOrder).toBe(100)
+    expect(content.footerOrder).toBe(100)
+  })
+
   it('filters non-slice objects from slices array', () => {
     const content = mapHomeContent({
       slices: [
@@ -217,5 +302,30 @@ describe('ContentService mappers', () => {
     })
 
     expect(visiblePages.map((page) => page.uid)).toEqual(['alpha', 'zeta'])
+  })
+
+  it('sorts by navigation order before the label', () => {
+    const pages = [
+      mapPageContent('alpha', {
+        title: 'Alpha',
+        nav_label: 'Alpha',
+        show_in_header: true,
+        nav_order: 2,
+      }),
+      mapPageContent('zeta', {
+        title: 'Zeta',
+        nav_label: 'Zeta',
+        show_in_header: true,
+        nav_order: 1,
+      }),
+    ]
+
+    const visiblePages = selectNavigationPages(pages, {
+      isVisible: (page) => page.showInHeader,
+      getLabel: (page) => page.navLabel,
+      getOrder: (page) => page.navOrder,
+    })
+
+    expect(visiblePages.map((page) => page.uid)).toEqual(['zeta', 'alpha'])
   })
 })

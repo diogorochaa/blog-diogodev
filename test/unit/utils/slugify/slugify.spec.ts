@@ -11,6 +11,12 @@ describe('slugify', () => {
   it('returns empty string for non-alphanumeric input', () => {
     expect(slugify('!!!')).toBe('')
   })
+
+  it('trims, collapses spaces and strips leftover hyphens', () => {
+    expect(slugify('  Conceitos   de   MCP  ')).toBe('conceitos-de-mcp')
+    expect(slugify('camada---de---dados')).toBe('camada-de-dados')
+    expect(slugify('-titulo-')).toBe('titulo')
+  })
 })
 
 describe('createUniqueSlug', () => {

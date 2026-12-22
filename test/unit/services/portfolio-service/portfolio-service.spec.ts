@@ -52,10 +52,34 @@ describe('PortfolioService mappers', () => {
 
     expect(profile.name).toBe('')
     expect(profile.overall).toBeNull()
+    expect(profile.shirtNumber).toBeNull()
     expect(profile.playerStats).toEqual([])
     expect(profile.trophies).toEqual([])
     expect(profile.education).toEqual([])
     expect(profile.avatar).toEqual({})
+    expect(profile.links.github).toBe('')
+    expect(profile.specialties).toEqual([])
+  })
+
+  it('maps trophies and drops entries without a title', () => {
+    const profile = mapProfileContent({
+      trophies: [
+        { title: 'Campeao', description: 'Temporada', year: '2026' },
+        { title: '', description: 'Ignorado', year: '2025' },
+      ],
+    })
+
+    expect(profile.trophies).toEqual([
+      { title: 'Campeao', description: 'Temporada', year: '2026' },
+    ])
+  })
+
+  it('splits specialties on pipes and ignores empty segments', () => {
+    const profile = mapProfileContent({
+      specialties: 'Fullstack |  | IA',
+    })
+
+    expect(profile.specialties).toEqual(['Fullstack', 'IA'])
   })
 
   it('maps education, treating a missing end year as in progress', () => {
@@ -112,6 +136,33 @@ describe('PortfolioService mappers', () => {
     expect(project.featured).toBe(false)
   })
 
+  it('keeps gallery images that have a URL', () => {
+    const project = mapProject('galeria', {
+      gallery: [
+        {
+          image: {
+            url: 'https://images.prismic.io/blog/capa.png',
+            alt: 'Capa',
+            dimensions: { width: 10, height: 10 },
+          },
+          caption: 'Capa',
+        },
+        { image: {}, caption: 'vazia' },
+      ],
+    })
+
+    expect(project.gallery).toEqual([
+      {
+        image: {
+          url: 'https://images.prismic.io/blog/capa.png',
+          alt: 'Capa',
+          dimensions: { width: 10, height: 10 },
+        },
+        caption: 'Capa',
+      },
+    ])
+  })
+
   it('sorts projects by order, then title', () => {
     const sorted = sortProjects([
       mapProject('c', { title: 'C' }),
@@ -120,6 +171,15 @@ describe('PortfolioService mappers', () => {
     ])
 
     expect(sorted.map((project) => project.uid)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('sorts projects without order by title', () => {
+    const sorted = sortProjects([
+      mapProject('zeta', { title: 'Zeta' }),
+      mapProject('alpha', { title: 'Alpha' }),
+    ])
+
+    expect(sorted.map((project) => project.uid)).toEqual(['alpha', 'zeta'])
   })
 
   it('marks career entries without end date as the current season', () => {
@@ -158,6 +218,18 @@ describe('PortfolioService mappers', () => {
     expect(sorted.map((i) => i.id)).toEqual(['2', '3', '1'])
   })
 
+  it('keeps category order when interests have no explicit order', () => {
+    const interests = [
+      mapInterest('tech', { title: 'Tech', category: 'technology' }),
+      mapInterest('ball', { title: 'Bola', category: 'football' }),
+    ]
+
+    expect(sortInterests(interests).map((interest) => interest.id)).toEqual([
+      'ball',
+      'tech',
+    ])
+  })
+
   it('isActive defaults to true when field is missing', () => {
     expect(isActive({})).toBe(true)
     expect(isActive({ active: true })).toBe(true)
@@ -187,15 +259,35 @@ describe('PortfolioService mappers', () => {
     const valid = mapProfileContent({ github_username: 'diogorocha' })
     expect(valid.githubUsername).toBe('diogorocha')
 
+    const hyphenated = mapProfileContent({ github_username: 'diogo-rocha' })
+    expect(hyphenated.githubUsername).toBe('diogo-rocha')
+
     const invalid = mapProfileContent({ github_username: '-invalid' })
     expect(invalid.githubUsername).toBe('')
+
+    const trailingHyphen = mapProfileContent({ github_username: 'invalid-' })
+    expect(trailingHyphen.githubUsername).toBe('')
+
+    const doubleHyphen = mapProfileContent({ github_username: 'diogo--rocha' })
+    expect(doubleHyphen.githubUsername).toBe('')
 
     const tooLong = mapProfileContent({ github_username: 'a'.repeat(40) })
     expect(tooLong.githubUsername).toBe('')
   })
 
   it('handles profile with valid email', () => {
-    const profile = mapProfileContent({ email: 'test@example.com' })
-    expect(profile.links.email).toBe('test@example.com')
+    const profile = mapProfileContent({ email: 'a@b.co' })
+    expect(profile.links.email).toBe('a@b.co')
+  })
+
+  it('rejects emails with a prefix, suffix or missing domain', () => {
+    expect(
+      mapProfileContent({ email: 'contato test@example.com' }).links.email,
+    ).toBe('')
+    expect(
+      mapProfileContent({ email: 'test@example.com extra' }).links.email,
+    ).toBe('')
+    expect(mapProfileContent({ email: 'test@example' }).links.email).toBe('')
+    expect(mapProfileContent({ email: 'test@localhost' }).links.email).toBe('')
   })
 })

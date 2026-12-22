@@ -53,6 +53,7 @@ describe('ContentService runtime', () => {
       title: 'Home CMS',
       featuredPostsLimit: 3,
     })
+    expect(getSingle).toHaveBeenCalledWith('home')
   })
 
   it('throws a clear error when the home singleton is missing', async () => {
@@ -93,6 +94,19 @@ describe('ContentService runtime', () => {
     await expect(ContentService.getAboutContent()).resolves.toMatchObject({
       title: 'Sobre CMS',
     })
+    expect(getSingle).toHaveBeenCalledWith('about')
+  })
+
+  it('rethrows unexpected about loading errors', async () => {
+    const getSingle = vi.fn().mockRejectedValue(new Error('about offline'))
+    const { ContentService } = await loadContentService({
+      hasConfig: true,
+      getSingle,
+    })
+
+    await expect(ContentService.getAboutContent()).rejects.toThrow(
+      'about offline',
+    )
   })
 
   it('throws a clear error when the about singleton is missing', async () => {
@@ -135,6 +149,18 @@ describe('ContentService runtime', () => {
     await expect(ContentService.getPageByUID('labs')).resolves.toBeUndefined()
   })
 
+  it('rethrows unexpected page loading errors', async () => {
+    const getByUID = vi.fn().mockRejectedValue(new Error('page timeout'))
+    const { ContentService } = await loadContentService({
+      hasConfig: true,
+      getByUID,
+    })
+
+    await expect(ContentService.getPageByUID('labs')).rejects.toThrow(
+      'page timeout',
+    )
+  })
+
   it('maps a page found by UID', async () => {
     const getByUID = vi.fn().mockResolvedValue({
       uid: 'labs',
@@ -150,6 +176,7 @@ describe('ContentService runtime', () => {
       title: 'Labs',
       showInHeader: true,
     })
+    expect(getByUID).toHaveBeenCalledWith('page', 'labs')
   })
 
   it('lists header and footer pages from published documents', async () => {
@@ -161,7 +188,8 @@ describe('ContentService runtime', () => {
           show_in_header: true,
           nav_order: 2,
           show_in_footer: true,
-          footer_order: 1,
+          footer_order: 2,
+          footer_label: 'Zeta',
         },
       },
       {
@@ -170,7 +198,26 @@ describe('ContentService runtime', () => {
           title: 'Alpha',
           show_in_header: true,
           nav_order: 1,
-          show_in_footer: false,
+          show_in_footer: true,
+          footer_order: 2,
+          footer_label: 'Alpha',
+        },
+      },
+      {
+        uid: 'beta',
+        data: {
+          title: 'Beta',
+          show_in_header: false,
+          show_in_footer: true,
+          footer_order: 1,
+          footer_label: 'Beta',
+        },
+      },
+      {
+        data: {
+          title: 'Sem UID',
+          show_in_header: true,
+          nav_order: 0,
         },
       },
     ])
@@ -184,8 +231,42 @@ describe('ContentService runtime', () => {
     const uids = await ContentService.getPageUIDs()
 
     expect(headerPages.map((page) => page.uid)).toEqual(['alpha', 'zeta'])
-    expect(footerPages.map((page) => page.uid)).toEqual(['zeta'])
-    expect(uids).toEqual(['zeta', 'alpha'])
+    expect(footerPages.map((page) => page.uid)).toEqual([
+      'beta',
+      'alpha',
+      'zeta',
+    ])
+    expect(uids).toEqual(['zeta', 'alpha', 'beta'])
+    expect(getAllByType).toHaveBeenCalledWith('page')
+  })
+
+  it('returns no pages when the page type is missing in the CMS', async () => {
+    const getAllByType = vi.fn().mockRejectedValue(
+      Object.assign(new Error('api_parsing_error'), {
+        response: {
+          message:
+            "[function at(..)] unexpected field 'my.page.uid' on line:1 col:6",
+        },
+      }),
+    )
+    const { ContentService } = await loadContentService({
+      hasConfig: true,
+      getAllByType,
+    })
+
+    await expect(ContentService.getPageUIDs()).resolves.toEqual([])
+    await expect(ContentService.getHeaderPages()).resolves.toEqual([])
+    await expect(ContentService.getFooterPages()).resolves.toEqual([])
+  })
+
+  it('rethrows unexpected page listing errors', async () => {
+    const getAllByType = vi.fn().mockRejectedValue(new Error('list failed'))
+    const { ContentService } = await loadContentService({
+      hasConfig: true,
+      getAllByType,
+    })
+
+    await expect(ContentService.getHeaderPages()).rejects.toThrow('list failed')
   })
 
   it('keeps the requested UID when the CMS document has none', async () => {
