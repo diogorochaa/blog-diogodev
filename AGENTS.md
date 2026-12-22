@@ -99,4 +99,3 @@ Grave cada demanda em `docs/demands/YYYY-MM-DD-slug.md` usando o template. A dem
 - `docs/DEMANDS.md` — ciclo de demanda
 - `test/TESTING.md` — testes e quality gate
 - `src/storybook/docs/` — catálogo visual do Storybook
-
